@@ -20,7 +20,7 @@
   position: relative;
 }
 
-.selectBox svg {
+.selectBox > span {
   position: absolute;
   top: calc(50% - 10px);
   right: var(--space-inset);
@@ -65,8 +65,4 @@
   background: var(--color-error-soft);
   color: var(--color-error);
   font-weight: 600;
-}
-
-.error svg {
-  flex: none;
 }

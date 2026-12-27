@@ -54,3 +54,8 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   const response = await send('POST', path, body)
   return response.json()
 }
+
+export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
+  const response = await send('PATCH', path, body)
+  return response.json()
+}

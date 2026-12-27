@@ -1,4 +1,4 @@
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from app.spaces.models import Space, SpaceMember
 from app.spaces.schemas import Currency
@@ -14,3 +14,11 @@ def create_space(
     session.add(SpaceMember(space_id=space.id, user_id=owner_id))
     session.flush()
     return space
+
+
+def find_member_space(session: Session, space_id: int, user_id: int) -> Space | None:
+    return session.exec(
+        select(Space)
+        .join(SpaceMember)
+        .where(Space.id == space_id, SpaceMember.user_id == user_id)
+    ).one_or_none()

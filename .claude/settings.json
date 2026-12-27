@@ -5,9 +5,7 @@
       "Bash(git push)",
       "Bash(git push *)",
       "Bash(git * push)",
-      "Bash(git * push *)",
-      "Bash(gh pr create)",
-      "Bash(gh pr create *)"
+      "Bash(git * push *)"
     ]
   }
 }

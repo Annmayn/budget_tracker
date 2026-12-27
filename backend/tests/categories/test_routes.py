@@ -196,7 +196,7 @@ def test_category_of_another_space_cannot_be_edited(
     travel = create_space(session, user.id, "Travel", "NPR")
     before = client.get(url(travel)).json()
 
-    for category_id in (before[0]["id"], 0):
+    for category_id in (before[0]["id"], 2**31 - 1):
         response = client.put(f"{url(space)}/{category_id}", json=COFFEE)
 
         assert response.status_code == 404
@@ -204,9 +204,20 @@ def test_category_of_another_space_cannot_be_edited(
     assert client.get(url(travel)).json() == before
 
 
-def test_new_order_is_kept_and_leaves_the_other_type_alone(
-    client: TestClient, space: Space
+@pytest.mark.parametrize("category_id", [-(2**31) - 1, 2**31])
+def test_category_id_outside_the_database_range_is_invalid(
+    client: TestClient, space: Space, category_id: int
 ) -> None:
+    response = client.put(f"{url(space)}/{category_id}", json=COFFEE)
+
+    assert response.status_code == 422
+
+
+def test_new_order_is_kept_and_leaves_the_other_type_alone(
+    client: TestClient, session: Session, user: User, space: Space
+) -> None:
+    # Its categories must not count as missing from the order.
+    create_space(session, user.id, "Travel", "NPR")
     expenses = get_ids(client, space, "expense")
     income = get_ids(client, space, "income")
     new_order = [expenses[-1], *expenses[:-1]]

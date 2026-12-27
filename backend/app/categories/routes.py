@@ -12,8 +12,8 @@ from app.categories.schemas import (
 from app.db import SessionDep
 from app.spaces.dependencies import CurrentSpace
 
-# Ids are Postgres integers. A larger number would make the query fail.
-CategoryId = Annotated[int, Path(le=2**31 - 1)]
+# Ids are Postgres integers. A number outside their range would make the query fail.
+CategoryId = Annotated[int, Path(ge=1, le=2**31 - 1)]
 
 router = APIRouter(prefix="/spaces/{space_id}/categories")
 

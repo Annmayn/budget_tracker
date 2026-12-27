@@ -1,8 +1,16 @@
 import { useState } from 'react'
 import Icon from '../../components/Icon.tsx'
 import type { Space } from './api.ts'
+import { readLastSpaceId, saveLastSpaceId } from './lastSpace.ts'
 import SpaceMenu from './SpaceMenu.tsx'
 import styles from './SpaceShell.module.css'
+
+function pickSpaceId(spaces: Space[]): number | null {
+  const active = spaces.filter((space) => space.archived_at === null)
+  const lastId = readLastSpaceId()
+  const picked = active.find((space) => space.id === lastId) ?? active[0]
+  return picked?.id ?? null
+}
 
 type SpaceShellProps = {
   spaces: Space[]
@@ -11,11 +19,14 @@ type SpaceShellProps = {
 
 /** The frame around every screen of a space: its name, and the menu to switch. */
 function SpaceShell({ spaces, onLoggedOut }: SpaceShellProps) {
-  const [openId, setOpenId] = useState(
-    () => spaces.find((space) => space.archived_at === null)?.id ?? null,
-  )
+  const [openId, setOpenId] = useState(() => pickSpaceId(spaces))
   const [menuOpen, setMenuOpen] = useState(false)
   const openSpace = spaces.find((space) => space.id === openId)
+
+  function switchTo(space: Space) {
+    setOpenId(space.id)
+    saveLastSpaceId(space.id)
+  }
 
   return (
     <>
@@ -44,7 +55,7 @@ function SpaceShell({ spaces, onLoggedOut }: SpaceShellProps) {
         <SpaceMenu
           spaces={spaces}
           openSpaceId={openId}
-          onSwitch={(space) => setOpenId(space.id)}
+          onSwitch={switchTo}
           onClose={() => setMenuOpen(false)}
           onLoggedOut={onLoggedOut}
         />

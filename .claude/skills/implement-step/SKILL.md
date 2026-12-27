@@ -1,0 +1,34 @@
+---
+name: implement-step
+description: Implement exactly what one step file describes, and nothing more.
+argument-hint: "[step-file]"
+disable-model-invocation: true
+---
+
+# Implement a step
+
+Step file: $ARGUMENTS
+
+Read `.claude/skills/feature-orchestrator/SKILL.md` first. It defines how to choose the step when none was passed, the size limits and the conventions.
+
+## Before writing code
+
+1. Choose the step. If it already has a notes file, or an earlier step has none, tell the user and ask before going on.
+2. Read the step file, the notes of the step before it and of any step it depends on, the conventions, and the files it will change. Where the notes and the step file disagree, the notes describe what was really built. If that changes what this step should do, ask.
+3. Run `git status`. If there are uncommitted changes, ask what to do with them: they would mix with this step's diff. If they are this step's own unfinished work, continue from there.
+
+## Implement
+
+- Build everything in the step file and only that. Follow its file list, names and decisions.
+- Do not refactor, fix or improve anything outside the step. Mention it to the user instead.
+- A small unlisted change that the step cannot work without, such as an import or registering a router, is allowed. Report it as a deviation.
+- Stop and ask if the step is wrong, unclear, conflicts with the code or conventions, or needs a dependency it does not name. Do not quietly choose another design.
+- If the step is going to pass a size limit, stop at a working point and propose how to split the rest.
+
+## Before reporting
+
+1. Run the checks for each side you touched, and fix failures this step caused.
+2. Go through "Done when" and verify each item.
+3. Run the step-size script.
+
+Report what was built, the result of each check and "Done when" item, the size, and every deviation with its reason. Do not commit, tick boxes in the step file or create the notes file. Next is `/review-step <step-file>`.

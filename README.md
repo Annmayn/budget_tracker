@@ -51,4 +51,4 @@ npm install
 npm run dev
 ```
 
-Open the URL it prints. The page should show the log in screen, where you can also create an account. If it shows an error instead, check that the backend and Postgres are running.
+Open the URL it prints. The page should show the log in screen. Create an account to check that the database works too. If you see an error, check that the backend and Postgres are running, and that the migrations have run.

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: ask before a push or a new pull request.
+"""PreToolUse hook: ask before a push.
 
-Only the exact commands /e2e-feature uses for its own `feature/<feature>` branch
-run without a prompt. This replaces `ask` rules in settings.json, which no hook
-or skill can make exceptions to.
+The exact push and pull request commands /e2e-feature uses for its own
+`feature/<feature>` branch run without a prompt. Any other push asks. Any other
+pull request command is left to the normal permissions. This replaces `ask` rules
+in settings.json, which no hook or skill can make exceptions to.
 """
 
 import json
@@ -13,10 +14,10 @@ import sys
 
 BRANCH = r"feature/[a-z0-9]+(?:-[a-z0-9]+)*"
 
-# Options, with or without a value, that can sit between `git` or `gh` and the subcommand.
+# Options, with or without a value, that can sit between `git` and `push`.
 TOKEN = r"""(?:"[^"]*"|'[^']*'|[^\s"'])+"""
 OPTIONS = rf"""["']?(?:\s+-{TOKEN}(?:\s+(?!-){TOKEN})?)*\s+"""
-GUARDED = re.compile(rf"\bgit{OPTIONS}push\b|\bgh{OPTIONS}pr\s+(?:create|new)\b")
+GUARDED = re.compile(rf"\bgit{OPTIONS}push\b")
 
 
 def is_feature_push(command):
@@ -47,7 +48,7 @@ def decide(command):
     if is_feature_push(command) or is_feature_pr(command):
         return "allow", "Push or pull request for a feature/ branch"
     if GUARDED.search(command.replace("\\\n", " ")):
-        return "ask", "Pushes and pull requests need the developer's yes"
+        return "ask", "Pushes need the developer's yes"
     return None
 
 

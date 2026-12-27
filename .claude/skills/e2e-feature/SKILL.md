@@ -76,7 +76,7 @@ Only when every step has a notes file, the checks pass on the whole branch and `
 2. Push the branch, as a command of its own: `git push -u origin feature/<feature>`.
 3. Write the pull request body to a `.md` file in the scratchpad, then open one pull request into `main`, also as a command of its own: `gh pr create --base main --head feature/<feature> --title "<title>" --body-file <file>.md`. The body has what changed, step by step, the decisions made, what needs reviewing, how it was tested and what is left open.
 
-`.claude/hooks/guard_push.py` lets exactly these two commands run without a prompt. Any other form, such as chaining them with `cd` or adding an option, makes it ask.
+`.claude/hooks/guard_push.py` lets exactly these two commands run without a prompt. Any other form, such as chaining them with `cd` or adding an option, can prompt.
 
 Running this command is the user's permission for this push and this pull request, and nothing else. Never push to `main`, force-push, push another branch or merge the pull request. If a permission prompt appears, leave it to the user. If it is refused, stop and report that the branch is ready locally.
 

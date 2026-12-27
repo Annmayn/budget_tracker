@@ -2,7 +2,7 @@ import secrets
 from datetime import timedelta
 
 from sqlalchemy.exc import IntegrityError
-from sqlmodel import Session, delete, select
+from sqlmodel import Session, delete, select, update
 
 from app.auth.models import User, UserSession
 from app.auth.schemas import SessionCreate, UserCreate
@@ -11,6 +11,7 @@ from app.db import utc_now
 from app.spaces.service import create_space
 
 SESSION_LIFETIME = timedelta(days=365)
+RENEWAL_INTERVAL = timedelta(days=1)
 
 
 class EmailTakenError(Exception):
@@ -59,6 +60,33 @@ def start_session(session: Session, user_id: int) -> str:
     )
     session.flush()
     return token
+
+
+def find_session_user(session: Session, token: str) -> User | None:
+    return session.exec(
+        select(User)
+        .join(UserSession)
+        .where(
+            UserSession.token_hash == hash_token(token),
+            UserSession.expires_at > utc_now(),
+        )
+    ).one_or_none()
+
+
+def renew_session(session: Session, token: str) -> bool:
+    """Extends the session, at most once a day. Returns whether it did."""
+    now = utc_now()
+    # One conditional UPDATE, so requests at the same moment renew only once, and a
+    # session that was just logged out stays gone.
+    result = session.exec(
+        update(UserSession)
+        .where(
+            UserSession.token_hash == hash_token(token),
+            UserSession.last_used_at <= now - RENEWAL_INTERVAL,
+        )
+        .values(last_used_at=now, expires_at=now + SESSION_LIFETIME)
+    )
+    return result.rowcount == 1
 
 
 def end_session(session: Session, token: str) -> None:

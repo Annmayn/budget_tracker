@@ -24,7 +24,7 @@ This command writes only the feature's plan and step files, and the linked Click
    - List every file with an estimated line count. Aim for about 200 lines, since estimates tend to run low. If a step could pass 10 files or 300 lines, split it.
 5. **Show the split** as a short table (step, goal, files, estimated lines) and get the user's approval before writing the step files.
 6. **Write the step files** next to `plan.md`, named `step_{sequence_number}_{step_feature_explanation}.md`, using the template below. If the folder already has steps, show what would change and ask first. Never alter or renumber a step that has a notes file.
-7. **Check coverage.** Confirm that every requirement and "Done when" in the plan belongs to a step, sync the ClickUp status, then name the first step to implement and end the session as the shared rules describe.
+7. **Check coverage.** Confirm that every requirement and "Done when" in the plan belongs to a step, sync the ClickUp status, then end with the final summary from the shared rules: the files written, any gaps or assumptions to review, and the first step to implement.
 
 ## Feature folder
 

@@ -17,7 +17,7 @@ The notes file marks the step as finished, so write it only when that is true.
 2. **Compare the step file with the real changes**, using `git diff HEAD` and the untracked files, or the step's commits if it is already committed. Take the reasons for deviations and the accepted findings from "Progress". If a deviation has no recorded reason, ask instead of guessing.
 3. **Write the notes** next to the step file: `step_01_add_models.md` gets `step_01_add_models.notes.md`. If it already exists, ask before replacing it. Then set the step's status to `finished`, and change nothing else in the step file except "Progress". Sync ClickUp: after the feature's last step, the task becomes `complete`.
 4. **Look ahead.** Read the remaining steps. If a deviation makes one of them wrong, tell the user and offer to update it.
-5. **Report** the notes path, the ClickUp status, any affected steps and the next step. Suggest a commit message that follows the root `CLAUDE.md`, but commit only if the user asks. The step should be committed and merged into `main` before the next one starts, because each step gets a fresh branch off `main`. The next step's `/implement-step` starts in a new session.
+5. **Report** with the final summary from the shared rules: the notes path, the ClickUp status, any affected steps and the next step. Suggest a commit message that follows the root `CLAUDE.md`, but commit only if the user asks. The step should be committed and merged into `main` before the next one starts, because each step gets a fresh branch off `main`. The next step's `/implement-step` starts in a new session.
 
 ## Notes template
 

@@ -7,7 +7,9 @@ description: Shared rules for building a feature in small steps with /plan-featu
 
 A plan is split into small steps. Each step goes through the same cycle, one step at a time:
 
-`/plan-feature` once, then for each step: `/implement-step` → `/review-step` → `/finish-step` → commit
+`/plan-feature` once, then for each step: `/implement-step` → `/review-step` → `/finish-step` → commit → merge into `main`
+
+Each step has its own branch off `main`, created by `/implement-step`.
 
 The user starts each command. Finish the current one, name the next, and stop.
 
@@ -41,7 +43,7 @@ If this skill is invoked on its own, list the features in `.plans/`, show which 
 
 A step changes **at most 10 files and at most 300 lines, additions plus deletions**. Tests, config and migrations count. Lockfiles do not, because nobody writes or reviews them by hand.
 
-Measure the uncommitted changes from the repo root:
+Measure everything the branch changes compared with `main`, committed or not, from the repo root:
 
 ```
 .claude/skills/feature-orchestrator/scripts/step-size.sh

@@ -13,11 +13,11 @@ Read `.claude/skills/feature-orchestrator/SKILL.md` first. It defines how to cho
 
 The notes file marks the step as finished, so write it only when that is true.
 
-1. **Confirm the step is ready.** Run the checks and go through "Done when". If a check fails, an item is not met, or a "Must fix" finding is open, stop and report it. If there is no sign in this conversation that `/review-step` was run, say so and ask whether to continue.
+1. **Confirm the step is ready.** Run the checks and go through "Done when". Run the formatter in check mode, such as `uv run ruff format --check .`, so it does not rewrite files. If a check fails, an item is not met, or a "Must fix" finding is open, stop and report it. A check that cannot run because its tool is not set up yet does not block finishing: record it under "Left open". If there is no sign in this conversation that `/review-step` was run, say so and ask whether to continue.
 2. **Compare the step file with the real changes**, using `git diff HEAD` and the untracked files, or the step's commits if it is already committed. Do not rely on memory of the conversation.
 3. **Write the notes** next to the step file: `step_01_add_models.md` gets `step_01_add_models.notes.md`. If it already exists, ask before replacing it. Do not edit the step file: it stays as the record of what was planned.
 4. **Look ahead.** Read the remaining steps. If a deviation makes one of them wrong, tell the user and offer to update it.
-5. **Report** the notes path, any affected steps and the next step. Suggest a commit message that follows the root `CLAUDE.md`, but commit only if the user asks. The step should be committed before the next one starts, so the diffs stay separate.
+5. **Report** the notes path, any affected steps and the next step. Suggest a commit message that follows the root `CLAUDE.md`, but commit only if the user asks. The step should be committed and merged into `main` before the next one starts, because each step gets a fresh branch off `main`.
 
 ## Notes template
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Measures uncommitted changes against the step limits. Untracked files are
-# included because `git diff` leaves them out.
+# Measures everything changed since the branch left main, committed or not,
+# against the step limits. Untracked files are included because `git diff`
+# leaves them out.
 set -euo pipefail
 
 MAX_FILES=10
@@ -8,10 +9,12 @@ MAX_LINES=300
 
 cd "$(git rev-parse --show-toplevel)"
 
+base="$(git merge-base main HEAD)"
+
 exclude=(':(exclude,glob)**/uv.lock' ':(exclude,glob)**/package-lock.json')
 
 {
-  git diff HEAD --no-renames --numstat -- . "${exclude[@]}"
+  git diff "$base" --no-renames --numstat -- . "${exclude[@]}"
   git ls-files --others --exclude-standard -z -- . "${exclude[@]}" |
     while IFS= read -r -d '' file; do
       # --no-index exits with 1 when the files differ, which is always here.

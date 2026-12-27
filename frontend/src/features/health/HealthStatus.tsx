@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { getMessage } from '../../api/client.ts'
 import { getHealth } from './api.ts'
 import type { Health } from './api.ts'
 
@@ -14,7 +15,7 @@ function HealthStatus() {
         if (!ignore) setHealth(result)
       },
       (reason: unknown) => {
-        if (!ignore) setError(reason instanceof Error ? reason.message : 'Something went wrong')
+        if (!ignore) setError(getMessage(reason))
       },
     )
 

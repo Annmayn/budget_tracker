@@ -10,6 +10,11 @@ export class ApiError extends Error {
   }
 }
 
+/** What to show for anything that was thrown. */
+export function getMessage(reason: unknown): string {
+  return reason instanceof Error ? reason.message : 'Something went wrong'
+}
+
 /** The name of the field in a validation error, such as `main currency`. */
 function getInvalidField(detail: unknown): string | null {
   if (!Array.isArray(detail)) return null

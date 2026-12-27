@@ -1,4 +1,4 @@
-import { apiPost } from '../../api/client.ts'
+import { apiDelete, apiPost } from '../../api/client.ts'
 import type { Currency } from '../spaces/api.ts'
 
 export type User = {
@@ -26,4 +26,8 @@ export function logIn(data: SessionCreate): Promise<User> {
 
 export function signUp(data: UserCreate): Promise<User> {
   return apiPost<User>('/users', data)
+}
+
+export function logOut(): Promise<void> {
+  return apiDelete('/sessions/current')
 }

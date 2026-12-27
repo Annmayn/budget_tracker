@@ -4,12 +4,20 @@
   background: var(--color-header);
 }
 
-.spaceName {
-  margin: 0;
+.spaceButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  min-height: var(--tap-target);
   padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
   font-size: var(--text-button);
   font-weight: 700;
-  line-height: var(--tap-target);
+}
+
+.spaceName {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

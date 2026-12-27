@@ -4,19 +4,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, delete, select, update
 
 from app.auth.constants import RENEWAL_INTERVAL, SESSION_LIFETIME
+from app.auth.exceptions import EmailTakenError, WrongCredentialsError
 from app.auth.models import User, UserSession
 from app.auth.schemas import SessionCreate, UserCreate
 from app.auth.security import hash_password, hash_token, verify_password
 from app.db import utc_now
 from app.spaces.service import create_space
-
-
-class EmailTakenError(Exception):
-    pass
-
-
-class WrongCredentialsError(Exception):
-    pass
 
 
 def sign_up(session: Session, data: UserCreate) -> User:

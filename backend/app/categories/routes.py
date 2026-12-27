@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path
+from fastapi import APIRouter, Path
 
 from app.categories import service
 from app.categories.schemas import (
@@ -40,12 +40,7 @@ def create_category(
 def reorder_categories(
     data: CategoryOrder, space: CurrentSpace, session: SessionDep
 ) -> list[CategoryRead]:
-    try:
-        categories = service.reorder_categories(session, space.id, data)
-    except service.CategoriesChangedError as error:
-        raise HTTPException(
-            409, "The categories have changed. Reload and try again."
-        ) from error
+    categories = service.reorder_categories(session, space.id, data)
     session.commit()
     return [
         CategoryRead.model_validate(category, from_attributes=True)
@@ -60,9 +55,6 @@ def update_category(
     space: CurrentSpace,
     session: SessionDep,
 ) -> CategoryRead:
-    try:
-        category = service.update_category(session, space.id, category_id, data)
-    except service.CategoryNotFoundError as error:
-        raise HTTPException(404, "Category not found") from error
+    category = service.update_category(session, space.id, category_id, data)
     session.commit()
     return CategoryRead.model_validate(category, from_attributes=True)

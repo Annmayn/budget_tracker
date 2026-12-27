@@ -60,7 +60,7 @@ function App() {
     )
   }
 
-  return <SpaceShell spaces={state.spaces} onLoggedOut={() => setState({ status: 'logged-out' })} />
+  return <SpaceShell initialSpaces={state.spaces} onLoggedOut={() => setState({ status: 'logged-out' })} />
 }
 
 export default App

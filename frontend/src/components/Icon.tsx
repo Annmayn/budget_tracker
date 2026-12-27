@@ -3,6 +3,7 @@ import check from '../images/icons/check.svg'
 import chevronDown from '../images/icons/chevron-down.svg'
 import close from '../images/icons/close.svg'
 import logOut from '../images/icons/log-out.svg'
+import plus from '../images/icons/plus.svg'
 import styles from './Icon.module.css'
 
 // Drawings from the open-source Lucide set.
@@ -12,6 +13,7 @@ const ICONS = {
   'chevron-down': chevronDown,
   close,
   'log-out': logOut,
+  plus,
 }
 
 type IconProps = {

@@ -19,6 +19,8 @@ class Space(SQLModel, table=True):
     secondary_rate: Decimal | None = Field(
         default=None, max_digits=18, decimal_places=8
     )
+    # Archived spaces are hidden from the space menu. Nothing in them is deleted.
+    archived_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
     created_at: datetime = Field(
         default_factory=utc_now, sa_type=DateTime(timezone=True)
     )

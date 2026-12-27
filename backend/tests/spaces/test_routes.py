@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -6,6 +6,7 @@ from sqlmodel import Session, select
 
 from app.auth.models import User
 from app.auth.service import start_session
+from app.db import utc_now
 from app.spaces.models import Space, SpaceMember
 from app.spaces.service import create_space
 
@@ -45,8 +46,13 @@ def test_list_has_the_spaces_the_user_is_a_member_of_oldest_first(
 
     assert response.status_code == 200
     assert response.json() == [
-        {"id": home.id, "name": "Home", "main_currency": "NPR"},
-        {"id": shared.id, "name": "Shared", "main_currency": "USD"},
+        {"id": home.id, "name": "Home", "main_currency": "NPR", "archived_at": None},
+        {
+            "id": shared.id,
+            "name": "Shared",
+            "main_currency": "USD",
+            "archived_at": None,
+        },
     ]
 
 
@@ -63,6 +69,7 @@ def test_created_space_belongs_to_the_user(
         "id": space.id,
         "name": "Seoul trip",
         "main_currency": "KRW",
+        "archived_at": None,
     }
     assert space.owner_id == user.id
     member = session.exec(select(SpaceMember)).one()
@@ -86,10 +93,65 @@ def test_invalid_space_is_refused(
     assert session.exec(select(Space)).all() == []
 
 
-def test_spaces_need_a_logged_in_user(client: TestClient, session: Session) -> None:
+def test_archived_space_stays_in_the_list_and_can_be_restored(
+    client: TestClient, session: Session, user: User
+) -> None:
+    space = create_space(session, user.id, "Home", "NPR")
+    create_space(session, user.id, "Work", "USD")
+    before = utc_now()
+
+    archived = client.patch(f"/api/v1/spaces/{space.id}", json={"archived": True})
+
+    assert archived.status_code == 200
+    archived_at = datetime.fromisoformat(archived.json()["archived_at"])
+    assert before <= archived_at <= utc_now()
+    listed = client.get("/api/v1/spaces").json()
+    assert listed[0] == archived.json()
+    assert listed[1]["archived_at"] is None
+
+    restored = client.patch(f"/api/v1/spaces/{space.id}", json={"archived": False})
+
+    assert restored.status_code == 200
+    assert restored.json()["archived_at"] is None
+    assert client.get("/api/v1/spaces").json()[0] == restored.json()
+
+
+def test_archiving_again_keeps_the_first_date(
+    client: TestClient, session: Session, user: User
+) -> None:
+    space = create_space(session, user.id, "Home", "NPR")
+    first_date = utc_now() - timedelta(days=3)
+    space.archived_at = first_date
+    session.flush()
+
+    response = client.patch(f"/api/v1/spaces/{space.id}", json={"archived": True})
+
+    assert datetime.fromisoformat(response.json()["archived_at"]) == first_date
+
+
+def test_non_member_cannot_archive_a_space(
+    client: TestClient, session: Session
+) -> None:
+    space = create_space(session, add_user(session, "bina").id, "Work", "USD")
+
+    response = client.patch(f"/api/v1/spaces/{space.id}", json={"archived": True})
+
+    assert response.status_code == 404
+    session.refresh(space)
+    assert space.archived_at is None
+
+
+def test_spaces_need_a_logged_in_user(
+    client: TestClient, session: Session, user: User
+) -> None:
+    space = create_space(session, user.id, "Home", "NPR")
     client.cookies.clear()
     body = {"name": "Home", "main_currency": "NPR"}
 
     assert client.get("/api/v1/spaces").status_code == 401
     assert client.post("/api/v1/spaces", json=body).status_code == 401
-    assert session.exec(select(Space)).all() == []
+    archive = client.patch(f"/api/v1/spaces/{space.id}", json={"archived": True})
+    assert archive.status_code == 401
+    session.refresh(space)
+    assert space.archived_at is None
+    assert session.exec(select(Space)).all() == [space]

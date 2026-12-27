@@ -9,9 +9,9 @@ disable-model-invocation: true
 
 Step file: $ARGUMENTS
 
-Read `.claude/skills/feature-orchestrator/SKILL.md` first. It defines the session rules, how to choose the step when none was passed, the step status, the size limits and the conventions.
+Read `.claude/skills/feature-orchestrator/SKILL.md` first. It defines the session rules, how to choose the step when none was passed, the step status, the ClickUp sync, the size limits and the conventions.
 
-This command reports. Do not change code until the user says which findings to fix. The only file it writes before that is the step file, for its status and "Progress".
+This command reports. Do not change code until the user says which findings to fix. The only file it writes before that is the step file, for its status and "Progress". The ClickUp sync still applies.
 
 Set the status to `reviewing` before starting. If it already was, read the findings under "Progress" and check which are still open.
 

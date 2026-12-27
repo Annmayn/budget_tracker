@@ -13,13 +13,13 @@ Each step has its own branch off `main`, created by `/implement-step`.
 
 The user starts each command, each in a new session. Finish the current one, name the next, and stop.
 
-If this skill is invoked on its own, list the features in `.plans/`, show the status of each step, and name the next command to run. Change nothing.
+If this skill is invoked on its own, list the features in `.plans/`, show the status of each step and of the linked ClickUp task, and name the next command to run. Point out a ClickUp status that does not match the steps. Change nothing.
 
 ## Sessions
 
 - **Start:** if this conversation already ran another workflow command, or the same one for another step, stop before doing anything else. Ask the user to run `/clear` and then the command again. Continue here only if they say to.
 - **During:** the next command sees only the files and git, not this conversation. Record anything it needs in the step's "Progress" section.
-- **End:** update the step's status, then tell the user to run `/clear` followed by the next command, written out in full with its step file.
+- **End:** update the step's status, sync ClickUp, then tell the user to run `/clear` followed by the next command, written out in full with its step file.
 
 ## Files
 
@@ -56,6 +56,33 @@ Each step file has a `Status:` line under its title and a "Progress" section at 
 - If a step file has no `Status:` line, work out the status from the notes file and git, confirm it with the user, and add it.
 - Under "Progress", add short dated entries: deviations with their reasons, review findings and what was decided about each, and where to resume if the work stopped early. Add to earlier entries instead of rewriting them.
 - After planning, commands change only the status and "Progress" in a step file. The rest stays as the record of what was planned, unless the user approves a change to the plan.
+
+## ClickUp
+
+A feature can be linked to one ClickUp task, by a line under the title of its `plan.md`. `/plan-feature` writes it:
+
+```
+ClickUp: [<task name>](<task url>)
+```
+
+`ClickUp: none` means the user chose not to link one. If the line is missing, treat it as `none` and mention it once in the report. Steps have no tasks of their own.
+
+Each time a command changes a step's status, work out the task's status from all of the feature's steps:
+
+| Steps | ClickUp status |
+|---|---|
+| All `planned` | `to do` |
+| Any started, but not all `finished` | `in progress` |
+| All `finished` | `complete` |
+
+1. Read the task with the ClickUp tools (load them with ToolSearch if needed), including its available statuses. If it already has the right status, do nothing.
+2. If the task's list has no status with that name, ask the user which one to use.
+3. If the update would move the task backwards, such as from `complete` to `in progress`, someone may have changed it by hand. Ask first.
+4. Otherwise update it without asking, and say so in the report.
+
+- The step files are the source of truth. Never change a step's status to match ClickUp.
+- Change only the task's status. Leave its description, comments, subtasks and other fields alone.
+- If ClickUp cannot be reached, carry on with the command and report that the sync did not happen. The next sync corrects it, because the status always comes from the step files.
 
 ## Choosing the step
 

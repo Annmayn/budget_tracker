@@ -74,3 +74,40 @@ IconName = Literal[
     "package",
     "star",
 ]
+
+# Stored in the database too. The frontend has the shade of each. There is no red or
+# green: they only mean expense and income.
+ColorName = Literal[
+    "orange",
+    "amber",
+    "teal",
+    "blue",
+    "indigo",
+    "purple",
+    "pink",
+    "brown",
+    "slate",
+    "ink",
+]
+
+CategoryType = Literal["expense", "income"]
+
+# Every new space starts with these, in this order.
+DEFAULT_CATEGORIES: dict[CategoryType, list[tuple[str, IconName, ColorName]]] = {
+    "expense": [
+        ("Food", "utensils", "orange"),
+        ("Transport", "bus", "blue"),
+        ("Home", "house", "indigo"),
+        ("Fun", "party-popper", "pink"),
+        ("Health", "heart-pulse", "teal"),
+        ("Shopping", "shopping-bag", "amber"),
+        ("Education", "graduation-cap", "purple"),
+        ("Gifts", "gift", "brown"),
+    ],
+    "income": [
+        ("Salary", "banknote", "teal"),
+        ("Freelance", "laptop", "blue"),
+        ("Gifts", "gift", "brown"),
+        ("Other", "wallet", "slate"),
+    ],
+}

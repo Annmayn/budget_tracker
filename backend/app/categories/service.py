@@ -4,7 +4,15 @@ from sqlmodel import Session, func, select
 
 from app.categories.constants import DEFAULT_CATEGORIES
 from app.categories.models import Category
-from app.categories.schemas import CategoryCreate
+from app.categories.schemas import CategoryCreate, CategoryOrder, CategoryUpdate
+
+
+class CategoryNotFoundError(Exception):
+    pass
+
+
+class CategoriesChangedError(Exception):
+    """The new order is not for the categories the space has now."""
 
 
 def add_default_categories(session: Session, space_id: int) -> None:
@@ -51,3 +59,42 @@ def create_category(session: Session, space_id: int, data: CategoryCreate) -> Ca
     session.add(category)
     session.flush()
     return category
+
+
+def update_category(
+    session: Session, space_id: int, category_id: int, data: CategoryUpdate
+) -> Category:
+    category = session.exec(
+        select(Category).where(
+            Category.id == category_id, Category.space_id == space_id
+        )
+    ).one_or_none()
+    if category is None:
+        raise CategoryNotFoundError
+    category.name = data.name
+    category.icon = data.icon
+    category.color = data.color
+    session.add(category)
+    session.flush()
+    return category
+
+
+def reorder_categories(
+    session: Session, space_id: int, data: CategoryOrder
+) -> list[Category]:
+    # Locked, so that two orders saved at the same moment do not get mixed.
+    categories = session.exec(
+        select(Category)
+        .where(Category.space_id == space_id, Category.type == data.type)
+        .order_by(Category.id)
+        .with_for_update()
+    ).all()
+    by_id = {category.id: category for category in categories}
+    if sorted(data.category_ids) != sorted(by_id):
+        raise CategoriesChangedError
+    ordered = [by_id[category_id] for category_id in data.category_ids]
+    for position, category in enumerate(ordered):
+        category.position = position
+        session.add(category)
+    session.flush()
+    return ordered

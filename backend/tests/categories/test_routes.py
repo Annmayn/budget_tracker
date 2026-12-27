@@ -143,3 +143,137 @@ def test_categories_need_a_logged_in_user(client: TestClient, space: Space) -> N
 
     assert client.get(url(space)).status_code == 401
     assert client.post(url(space), json=COFFEE).status_code == 401
+
+
+def get_ids(client: TestClient, space: Space, category_type: str) -> list[int]:
+    listed = client.get(url(space)).json()
+    return [item["id"] for item in listed if item["type"] == category_type]
+
+
+def test_edited_category_keeps_its_type_and_place(
+    client: TestClient, space: Space
+) -> None:
+    before = client.get(url(space)).json()
+    transport = before[1]
+
+    # The type is not part of an edit, so it is ignored.
+    response = client.put(
+        f"{url(space)}/{transport['id']}",
+        json={"name": " Car ", "icon": "car", "color": "slate", "type": "income"},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "id": transport["id"],
+        "name": "Car",
+        "icon": "car",
+        "color": "slate",
+        "type": "expense",
+    }
+    after = client.get(url(space)).json()
+    assert after == [before[0], response.json(), *before[2:]]
+
+
+@pytest.mark.parametrize(
+    ("field", "value"), [("name", ""), ("icon", "unknown"), ("color", "green")]
+)
+def test_invalid_edit_is_refused(
+    client: TestClient, space: Space, field: str, value: str
+) -> None:
+    before = client.get(url(space)).json()
+
+    response = client.put(
+        f"{url(space)}/{before[0]['id']}", json=COFFEE | {field: value}
+    )
+
+    assert response.status_code == 422
+    assert client.get(url(space)).json() == before
+
+
+def test_category_of_another_space_cannot_be_edited(
+    client: TestClient, session: Session, user: User, space: Space
+) -> None:
+    travel = create_space(session, user.id, "Travel", "NPR")
+    before = client.get(url(travel)).json()
+
+    for category_id in (before[0]["id"], 2**31 - 1):
+        response = client.put(f"{url(space)}/{category_id}", json=COFFEE)
+
+        assert response.status_code == 404
+        assert response.json() == {"detail": "Category not found"}
+    assert client.get(url(travel)).json() == before
+
+
+@pytest.mark.parametrize("category_id", [-(2**31) - 1, 2**31])
+def test_category_id_outside_the_database_range_is_invalid(
+    client: TestClient, space: Space, category_id: int
+) -> None:
+    response = client.put(f"{url(space)}/{category_id}", json=COFFEE)
+
+    assert response.status_code == 422
+
+
+def test_new_order_is_kept_and_leaves_the_other_type_alone(
+    client: TestClient, session: Session, user: User, space: Space
+) -> None:
+    # Its categories must not count as missing from the order.
+    create_space(session, user.id, "Travel", "NPR")
+    expenses = get_ids(client, space, "expense")
+    income = get_ids(client, space, "income")
+    new_order = [expenses[-1], *expenses[:-1]]
+
+    response = client.put(
+        f"{url(space)}/order", json={"type": "expense", "category_ids": new_order}
+    )
+
+    assert response.status_code == 200
+    assert [item["id"] for item in response.json()] == new_order
+    assert get_ids(client, space, "expense") == new_order
+    assert get_ids(client, space, "income") == income
+
+
+def test_order_that_does_not_match_the_categories_is_refused(
+    client: TestClient, session: Session, user: User, space: Space
+) -> None:
+    travel = create_space(session, user.id, "Travel", "NPR")
+    foreign = get_ids(client, travel, "expense")
+    expenses = get_ids(client, space, "expense")
+    income = get_ids(client, space, "income")
+
+    for category_ids in (
+        [],
+        expenses[1:],
+        [*expenses, expenses[0]],
+        [expenses[0], *expenses[:-1]],
+        [*expenses, income[0]],
+        [foreign[0], *expenses[1:]],
+        foreign,
+    ):
+        response = client.put(
+            f"{url(space)}/order",
+            json={"type": "expense", "category_ids": category_ids},
+        )
+
+        assert response.status_code == 409
+    assert get_ids(client, space, "expense") == expenses
+    assert get_ids(client, travel, "expense") == foreign
+
+
+def test_non_member_cannot_edit_or_reorder_categories(
+    client: TestClient, session: Session, other_space: Space
+) -> None:
+    categories = list_categories(session, other_space.id)
+    names = [category.name for category in categories]
+    income = [category.id for category in categories if category.type == "income"]
+
+    edit = client.put(f"{url(other_space)}/{categories[0].id}", json=COFFEE)
+    reorder = client.put(
+        f"{url(other_space)}/order",
+        json={"type": "income", "category_ids": income[::-1]},
+    )
+
+    assert edit.status_code == reorder.status_code == 404
+    assert edit.json() == reorder.json() == {"detail": "Space not found"}
+    session.expire_all()
+    after = list_categories(session, other_space.id)
+    assert [category.name for category in after] == names

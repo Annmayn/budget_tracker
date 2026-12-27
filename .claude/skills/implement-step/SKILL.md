@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Step file: $ARGUMENTS
 
-Read `.claude/skills/feature-orchestrator/SKILL.md` first. It defines the session rules, how to choose the step when none was passed, the step status, the size limits and the conventions.
+Read `.claude/skills/feature-orchestrator/SKILL.md` first. It defines the session rules, how to choose the step when none was passed, the step status, the ClickUp sync, the size limits and the conventions.
 
 ## Before writing code
 
@@ -17,7 +17,7 @@ Read `.claude/skills/feature-orchestrator/SKILL.md` first. It defines the sessio
 2. Run `git status`. If there are uncommitted changes, ask what to do with them: they would mix with this step's diff. If the step's status is `implementing` and they are its own unfinished work, continue from there on the current branch and skip the next item.
 3. Create and switch to a fresh branch off `main`, named after the feature and step: `git switch -c <feature>/step-01-add-models main`. Run `git fetch` first, and if `main` is behind `origin/main`, ask before going on. If the branch already exists, or an earlier step this one depends on is not in `main` yet, stop and ask. Do not branch off another step's branch unless the user says to.
 4. Read the step file, the notes of the step before it and of any step it depends on, the conventions, and the files it will change. Where the notes and the step file disagree, the notes describe what was really built. If that changes what this step should do, ask.
-5. Set the status to `implementing`. If it already was, read "Progress" to see where to resume.
+5. Set the status to `implementing` and sync ClickUp. If it already was, read "Progress" to see where to resume.
 
 ## Implement
 

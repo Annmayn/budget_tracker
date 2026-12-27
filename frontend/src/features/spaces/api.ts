@@ -6,6 +6,8 @@ export type Space = {
   id: number
   name: string
   main_currency: Currency
+  /** When it was archived, or null while it is in use. */
+  archived_at: string | null
 }
 
 export type SpaceCreate = {
@@ -19,4 +21,12 @@ export function getSpaces(): Promise<Space[]> {
 
 export function createSpace(data: SpaceCreate): Promise<Space> {
   return apiPost<Space>('/spaces', data)
+}
+
+export function archiveSpace(spaceId: number): Promise<Space> {
+  return apiPost<Space>(`/spaces/${spaceId}/archive`)
+}
+
+export function restoreSpace(spaceId: number): Promise<Space> {
+  return apiPost<Space>(`/spaces/${spaceId}/restore`)
 }

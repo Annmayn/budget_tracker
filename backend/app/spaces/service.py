@@ -2,6 +2,7 @@ from collections.abc import Sequence
 
 from sqlmodel import Session, select
 
+from app.db import utc_now
 from app.spaces.models import Space, SpaceMember
 from app.spaces.schemas import Currency
 
@@ -34,3 +35,17 @@ def list_spaces(session: Session, user_id: int) -> Sequence[Space]:
         .where(SpaceMember.user_id == user_id)
         .order_by(Space.created_at, Space.id)
     ).all()
+
+
+def archive_space(session: Session, space: Space) -> None:
+    # Archiving again keeps the first date.
+    if space.archived_at is None:
+        space.archived_at = utc_now()
+        session.add(space)
+        session.flush()
+
+
+def restore_space(session: Session, space: Space) -> None:
+    space.archived_at = None
+    session.add(space)
+    session.flush()

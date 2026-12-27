@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, StringConstraints
@@ -22,3 +23,4 @@ class SpaceRead(BaseModel):
     id: int
     name: str
     main_currency: Currency
+    archived_at: datetime | None

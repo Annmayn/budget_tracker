@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
@@ -27,19 +29,24 @@ def client(client: TestClient, session: Session, user: User) -> TestClient:
     return client
 
 
-def test_list_has_only_the_users_spaces_oldest_first(
+def test_list_has_the_spaces_the_user_is_a_member_of_oldest_first(
     client: TestClient, session: Session, user: User
 ) -> None:
+    bina = add_user(session, "bina")
+    create_space(session, bina.id, "Not a member", "USD")
+    shared = create_space(session, bina.id, "Shared", "USD")
+    session.add(SpaceMember(space_id=shared.id, user_id=user.id))
     home = create_space(session, user.id, "Home", "NPR")
-    create_space(session, add_user(session, "bina").id, "Work", "USD")
-    trip = create_space(session, user.id, "A trip", "KRW")
+    # Older than its id suggests, so ordering by id alone would fail.
+    home.created_at -= timedelta(days=1)
+    session.flush()
 
     response = client.get("/api/v1/spaces")
 
     assert response.status_code == 200
     assert response.json() == [
         {"id": home.id, "name": "Home", "main_currency": "NPR"},
-        {"id": trip.id, "name": "A trip", "main_currency": "KRW"},
+        {"id": shared.id, "name": "Shared", "main_currency": "USD"},
     ]
 
 
@@ -60,6 +67,7 @@ def test_created_space_belongs_to_the_user(
     assert space.owner_id == user.id
     member = session.exec(select(SpaceMember)).one()
     assert (member.space_id, member.user_id) == (space.id, user.id)
+    assert client.get("/api/v1/spaces").json() == [response.json()]
 
 
 @pytest.mark.parametrize(

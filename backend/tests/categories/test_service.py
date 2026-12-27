@@ -31,19 +31,22 @@ def test_new_space_starts_with_the_default_categories_in_order(
             .where(Category.space_id == space.id)
             .order_by(Category.type, Category.position)
         ).all()
-        assert [(item.type, item.position, item.name) for item in categories] == [
-            ("expense", 0, "Food"),
-            ("expense", 1, "Transport"),
-            ("expense", 2, "Home"),
-            ("expense", 3, "Fun"),
-            ("expense", 4, "Health"),
-            ("expense", 5, "Shopping"),
-            ("expense", 6, "Education"),
-            ("expense", 7, "Gifts"),
-            ("income", 0, "Salary"),
-            ("income", 1, "Freelance"),
-            ("income", 2, "Gifts"),
-            ("income", 3, "Other"),
+        assert [
+            (item.type, item.position, item.name, item.icon, item.color)
+            for item in categories
+        ] == [
+            ("expense", 0, "Food", "utensils", "orange"),
+            ("expense", 1, "Transport", "bus", "blue"),
+            ("expense", 2, "Home", "house", "indigo"),
+            ("expense", 3, "Fun", "party-popper", "pink"),
+            ("expense", 4, "Health", "heart-pulse", "teal"),
+            ("expense", 5, "Shopping", "shopping-bag", "amber"),
+            ("expense", 6, "Education", "graduation-cap", "purple"),
+            ("expense", 7, "Gifts", "gift", "brown"),
+            ("income", 0, "Salary", "banknote", "teal"),
+            ("income", 1, "Freelance", "laptop", "blue"),
+            ("income", 2, "Gifts", "gift", "brown"),
+            ("income", 3, "Other", "wallet", "slate"),
         ]
 
 

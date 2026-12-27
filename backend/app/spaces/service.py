@@ -37,11 +37,15 @@ def list_spaces(session: Session, user_id: int) -> Sequence[Space]:
     ).all()
 
 
-def set_archived(session: Session, space: Space, archived: bool) -> None:
-    if not archived:
-        space.archived_at = None
-    elif space.archived_at is None:
-        # Archiving again keeps the first date.
+def archive_space(session: Session, space: Space) -> None:
+    # Archiving again keeps the first date.
+    if space.archived_at is None:
         space.archived_at = utc_now()
+        session.add(space)
+        session.flush()
+
+
+def restore_space(session: Session, space: Space) -> None:
+    space.archived_at = None
     session.add(space)
     session.flush()

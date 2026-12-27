@@ -30,6 +30,8 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
   // Counts the tries, so that "Try again" loads once more.
   const [attempt, setAttempt] = useState(1)
   const [adding, setAdding] = useState(false)
+  // The button that opened the form takes the focus again after coming back.
+  const [cameBack, setCameBack] = useState(false)
 
   useEffect(() => {
     let ignore = false
@@ -61,7 +63,14 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
 
   if (adding) {
     return (
-      <CategoryForm spaceId={spaceId} onSaved={handleSaved} onBack={() => setAdding(false)} />
+      <CategoryForm
+        spaceId={spaceId}
+        onSaved={handleSaved}
+        onBack={() => {
+          setAdding(false)
+          setCameBack(true)
+        }}
+      />
     )
   }
 
@@ -108,7 +117,12 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
       </main>
       {state.status === 'ready' && (
         <div className={styles.footer}>
-          <button className={styles.add} type="button" onClick={() => setAdding(true)}>
+          <button
+            className={styles.add}
+            type="button"
+            autoFocus={cameBack}
+            onClick={() => setAdding(true)}
+          >
             <Icon name="plus" />
             New category
           </button>

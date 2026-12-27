@@ -1,0 +1,8 @@
+/* The image is a mask over the text colour, because an <img> cannot take the colour of
+   the text around it. */
+.icon {
+  display: block;
+  flex: none;
+  background: currentColor;
+  mask: center / contain no-repeat;
+}

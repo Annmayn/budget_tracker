@@ -1,17 +1,23 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { getMessage } from '../../api/client.ts'
 import ErrorMessage from '../../components/ErrorMessage.tsx'
 import Icon from '../../components/Icon.tsx'
 import { logOut } from '../auth/api.ts'
+import { archiveSpace, restoreSpace } from './api.ts'
 import type { Space } from './api.ts'
+import ArchivedSpaces from './ArchivedSpaces.tsx'
 import NewSpaceForm from './NewSpaceForm.tsx'
+import SpaceRow from './SpaceRow.tsx'
 import styles from './SpaceMenu.module.css'
 
 type SpaceMenuProps = {
   spaces: Space[]
   openSpaceId: number | null
+  sending: boolean
+  error: string | null
+  send: (request: () => Promise<void>) => void
   onSwitch: (space: Space) => void
   onCreated: (space: Space) => void
+  onChanged: (space: Space) => void
   onClose: () => void
   onLoggedOut: () => void
 }
@@ -19,17 +25,20 @@ type SpaceMenuProps = {
 function SpaceMenu({
   spaces,
   openSpaceId,
+  sending,
+  error,
+  send,
   onSwitch,
   onCreated,
+  onChanged,
   onClose,
   onLoggedOut,
 }: SpaceMenuProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [creating, setCreating] = useState(false)
-  const [sending, setSending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const activeSpaces = spaces.filter((space) => space.archived_at === null)
+  const archivedSpaces = spaces.filter((space) => space.archived_at !== null)
 
   useEffect(() => {
     dialogRef.current?.showModal()
@@ -52,16 +61,19 @@ function SpaceMenu({
     if (dialogRef.current !== null) handleSwitch(space)
   }
 
-  async function handleLogOut() {
-    setSending(true)
-    setError(null)
-    try {
+  function handleArchive(space: Space) {
+    send(async () => onChanged(await archiveSpace(space.id)))
+  }
+
+  function handleRestore(space: Space) {
+    send(async () => onChanged(await restoreSpace(space.id)))
+  }
+
+  function handleLogOut() {
+    send(async () => {
       await logOut()
       onLoggedOut()
-    } catch (reason) {
-      setError(getMessage(reason))
-      setSending(false)
-    }
+    })
   }
 
   return (
@@ -90,20 +102,14 @@ function SpaceMenu({
           <>
             <ul className={styles.list}>
               {activeSpaces.map((space) => (
-                <li key={space.id}>
-                  <button
-                    className={styles.space}
-                    type="button"
-                    aria-current={space.id === openSpaceId ? 'true' : undefined}
-                    onClick={() => handleSwitch(space)}
-                  >
-                    <span className={styles.spaceText}>
-                      <span className={styles.spaceName}>{space.name}</span>
-                      <span className={styles.detail}>{space.main_currency}</span>
-                    </span>
-                    {space.id === openSpaceId && <Icon name="check" size={24} />}
-                  </button>
-                </li>
+                <SpaceRow
+                  key={space.id}
+                  space={space}
+                  isOpen={space.id === openSpaceId}
+                  sending={sending}
+                  onSwitch={() => handleSwitch(space)}
+                  onArchive={() => handleArchive(space)}
+                />
               ))}
             </ul>
             <button
@@ -115,6 +121,13 @@ function SpaceMenu({
               <Icon name="plus" />
               New space
             </button>
+            {archivedSpaces.length > 0 && (
+              <ArchivedSpaces
+                spaces={archivedSpaces}
+                sending={sending}
+                onRestore={handleRestore}
+              />
+            )}
             <div className={styles.section}>
               <button
                 className={styles.action}

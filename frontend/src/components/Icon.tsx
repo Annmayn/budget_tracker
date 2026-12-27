@@ -1,19 +1,25 @@
 import alert from '../images/icons/alert.svg'
+import archive from '../images/icons/archive.svg'
 import check from '../images/icons/check.svg'
 import chevronDown from '../images/icons/chevron-down.svg'
 import close from '../images/icons/close.svg'
 import logOut from '../images/icons/log-out.svg'
+import more from '../images/icons/more.svg'
 import plus from '../images/icons/plus.svg'
+import restore from '../images/icons/restore.svg'
 import styles from './Icon.module.css'
 
 // Drawings from the open-source Lucide set.
 const ICONS = {
   alert,
+  archive,
   check,
   'chevron-down': chevronDown,
   close,
   'log-out': logOut,
+  more,
   plus,
+  restore,
 }
 
 type IconProps = {

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { getMessage } from '../../api/client.ts'
 import Icon from '../../components/Icon.tsx'
 import type { Space } from './api.ts'
 import { readLastSpaceId, saveLastSpaceId } from './lastSpace.ts'
@@ -22,6 +23,9 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
   const [spaces, setSpaces] = useState(initialSpaces)
   const [openId, setOpenId] = useState(() => pickSpaceId(initialSpaces))
   const [menuOpen, setMenuOpen] = useState(false)
+  // Kept here, so they outlast the menu: closing it does not stop a request.
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const openSpace = spaces.find((space) => space.id === openId)
 
   function switchTo(space: Space) {
@@ -31,6 +35,23 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
 
   function handleCreated(space: Space) {
     setSpaces((current) => [...current, space])
+  }
+
+  function handleChanged(changed: Space) {
+    setSpaces((current) => current.map((space) => (space.id === changed.id ? changed : space)))
+    // Restoring a space while none is open opens it.
+    if (openSpace === undefined && changed.archived_at === null) switchTo(changed)
+  }
+
+  async function send(request: () => Promise<void>) {
+    setSending(true)
+    setError(null)
+    try {
+      await request()
+    } catch (reason) {
+      setError(getMessage(reason))
+    }
+    setSending(false)
   }
 
   return (
@@ -60,9 +81,16 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
         <SpaceMenu
           spaces={spaces}
           openSpaceId={openId}
+          sending={sending}
+          error={error}
+          send={send}
           onSwitch={switchTo}
           onCreated={handleCreated}
-          onClose={() => setMenuOpen(false)}
+          onChanged={handleChanged}
+          onClose={() => {
+            setMenuOpen(false)
+            setError(null)
+          }}
           onLoggedOut={onLoggedOut}
         />
       )}

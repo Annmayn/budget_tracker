@@ -7,8 +7,22 @@ import TextField from '../../components/TextField.tsx'
 import formStyles from '../../components/form.module.css'
 import type { Currency } from '../spaces/api.ts'
 import { signUp } from './api.ts'
+import type { UserCreate } from './api.ts'
 import AuthLayout from './AuthLayout.tsx'
 import styles from './AuthLayout.module.css'
+
+// The currency starts empty, so that it is a choice and not a default.
+type SignUpForm = Omit<UserCreate, 'main_currency'> & {
+  main_currency: Currency | null
+}
+
+const EMPTY_FORM: SignUpForm = {
+  name: '',
+  email: '',
+  password: '',
+  space_name: '',
+  main_currency: null,
+}
 
 type SignUpScreenProps = {
   onLoggedIn: () => void
@@ -16,27 +30,21 @@ type SignUpScreenProps = {
 }
 
 function SignUpScreen({ onLoggedIn, onLogInInstead }: SignUpScreenProps) {
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [spaceName, setSpaceName] = useState('')
-  const [currency, setCurrency] = useState<Currency | null>(null)
+  const [form, setForm] = useState(EMPTY_FORM)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  function update(changes: Partial<SignUpForm>) {
+    setForm((current) => ({ ...current, ...changes }))
+  }
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (currency === null) return
+    if (form.main_currency === null) return
     setSending(true)
     setError(null)
     try {
-      await signUp({
-        name,
-        email,
-        password,
-        space_name: spaceName,
-        main_currency: currency,
-      })
+      await signUp({ ...form, main_currency: form.main_currency })
       onLoggedIn()
     } catch (reason) {
       setError(getMessage(reason))
@@ -52,8 +60,8 @@ function SignUpScreen({ onLoggedIn, onLogInInstead }: SignUpScreenProps) {
           autoComplete="name"
           required
           maxLength={100}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
+          value={form.name}
+          onChange={(event) => update({ name: event.target.value })}
         />
         <TextField
           label="Email"
@@ -61,8 +69,8 @@ function SignUpScreen({ onLoggedIn, onLogInInstead }: SignUpScreenProps) {
           autoComplete="email"
           required
           maxLength={254}
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          value={form.email}
+          onChange={(event) => update({ email: event.target.value })}
         />
         <TextField
           label="Password"
@@ -72,8 +80,8 @@ function SignUpScreen({ onLoggedIn, onLogInInstead }: SignUpScreenProps) {
           minLength={8}
           maxLength={128}
           hint="At least 8 characters."
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          value={form.password}
+          onChange={(event) => update({ password: event.target.value })}
         />
         <div className={styles.firstSpace}>
           <TextField
@@ -81,11 +89,15 @@ function SignUpScreen({ onLoggedIn, onLogInInstead }: SignUpScreenProps) {
             required
             maxLength={100}
             hint="A space keeps one set of spending together."
-            value={spaceName}
-            onChange={(event) => setSpaceName(event.target.value)}
+            value={form.space_name}
+            onChange={(event) => update({ space_name: event.target.value })}
           />
         </div>
-        <CurrencySelect label="Main currency" value={currency} onChange={setCurrency} />
+        <CurrencySelect
+          label="Main currency"
+          value={form.main_currency}
+          onChange={(currency) => update({ main_currency: currency })}
+        />
         {error !== null && <ErrorMessage message={error} />}
         <button className={formStyles.submit} type="submit" disabled={sending}>
           {sending ? 'Creating account…' : 'Create account'}

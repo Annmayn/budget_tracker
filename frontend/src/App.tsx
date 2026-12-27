@@ -59,9 +59,11 @@ function App() {
     )
   }
 
+  const openSpace = state.spaces.find((space) => space.archived_at === null)
+
   return (
     <main>
-      <h1>{state.spaces[0]?.name}</h1>
+      <h1>{openSpace?.name ?? 'No space is open'}</h1>
       <HealthStatus />
     </main>
   )

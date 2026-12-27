@@ -17,7 +17,7 @@
 
 .error {
   margin: 0;
-  padding: 12px 14px;
+  padding: var(--space-2) var(--space-inset);
   border-radius: 12px;
   background: var(--color-error-soft);
   color: var(--color-error);

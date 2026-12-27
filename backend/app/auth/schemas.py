@@ -35,3 +35,9 @@ class UserRead(BaseModel):
     id: int
     name: str
     email: str
+
+
+class SessionCreate(BaseModel):
+    email: Email
+    # No minimum, so a short wrong password gets the same 401 as any other.
+    password: Annotated[str, StringConstraints(max_length=128)]

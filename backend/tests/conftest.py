@@ -67,6 +67,7 @@ def client(session: Session) -> Iterator[TestClient]:
             yield own_session
 
     app.dependency_overrides[get_session] = request_session
-    with TestClient(app) as test_client:
+    # The client sends the Secure session cookie only over HTTPS.
+    with TestClient(app, base_url="https://testserver") as test_client:
         yield test_client
     app.dependency_overrides.clear()

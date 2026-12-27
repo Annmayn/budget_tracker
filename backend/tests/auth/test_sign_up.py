@@ -5,8 +5,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
+from app.auth import service as auth_service
 from app.auth.models import User
-from app.spaces import service as spaces_service
 from app.spaces.models import Space, SpaceMember
 
 SIGN_UP = {
@@ -52,13 +52,10 @@ def test_sign_up_stores_only_a_salted_hash_of_the_password(
 def test_failed_sign_up_leaves_nothing_behind(
     client: TestClient, session: Session, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # The last of the three inserts fails: user 0 does not exist.
-    def broken_member(space_id: int, user_id: int) -> SpaceMember:
-        return SpaceMember(space_id=space_id, user_id=0)
+    # The last insert, the session, fails: it needs a token hash.
+    monkeypatch.setattr(auth_service, "hash_token", lambda token: None)
 
-    monkeypatch.setattr(spaces_service, "SpaceMember", broken_member)
-
-    with pytest.raises(IntegrityError, match="space_members_user_id_fkey"):
+    with pytest.raises(IntegrityError, match='null value in column "token_hash"'):
         client.post("/api/v1/users", json=SIGN_UP)
 
     assert session.exec(select(User)).all() == []

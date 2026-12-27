@@ -15,6 +15,23 @@
   font-size: var(--text-row);
 }
 
+/* The chevron is an icon, so it takes no clicks and matches the others. */
+.selectBox {
+  position: relative;
+}
+
+.selectBox > span {
+  position: absolute;
+  top: calc(50% - 10px);
+  right: var(--space-inset);
+  pointer-events: none;
+}
+
+.select {
+  padding-right: var(--tap-target);
+  appearance: none;
+}
+
 .hint {
   margin: var(--space-1) 0 0;
   color: var(--color-muted);
@@ -39,6 +56,9 @@
 }
 
 .error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0;
   padding: var(--space-2) var(--space-inset);
   border-radius: 12px;

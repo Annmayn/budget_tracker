@@ -1,0 +1,37 @@
+.header {
+  flex: none;
+  padding: var(--space-2);
+  background: var(--color-header);
+}
+
+.spaceName {
+  margin: 0;
+  padding: 0 var(--space-2);
+  font-size: var(--text-button);
+  font-weight: 700;
+  line-height: var(--tap-target);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.emptyTitle {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-title);
+  line-height: 1.1;
+}
+
+.emptyText {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-row);
+}

@@ -4,9 +4,9 @@ import { ApiError, getMessage } from './api/client.ts'
 import ErrorMessage from './components/ErrorMessage.tsx'
 import formStyles from './components/form.module.css'
 import AuthScreens from './features/auth/AuthScreens.tsx'
-import HealthStatus from './features/health/HealthStatus.tsx'
 import { getSpaces } from './features/spaces/api.ts'
 import type { Space } from './features/spaces/api.ts'
+import SpaceShell from './features/spaces/SpaceShell.tsx'
 
 type AppState =
   | { status: 'loading' }
@@ -60,14 +60,7 @@ function App() {
     )
   }
 
-  const openSpace = state.spaces.find((space) => space.archived_at === null)
-
-  return (
-    <main>
-      <h1>{openSpace?.name ?? 'No space is open'}</h1>
-      <HealthStatus />
-    </main>
-  )
+  return <SpaceShell spaces={state.spaces} />
 }
 
 export default App

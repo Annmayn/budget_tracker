@@ -51,4 +51,4 @@ npm install
 npm run dev
 ```
 
-Open the URL it prints. The page should show `API: ok` and `Database: ok`. Otherwise it shows an error, such as `Database unavailable` when Postgres is not running.
+Open the URL it prints. The page should show the log in screen. Create an account to check that the database works too. If you see an error, check that the backend and Postgres are running, and that the migrations have run.

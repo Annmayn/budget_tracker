@@ -5,23 +5,17 @@ import CurrencySelect from '../../components/CurrencySelect.tsx'
 import ErrorMessage from '../../components/ErrorMessage.tsx'
 import TextField from '../../components/TextField.tsx'
 import formStyles from '../../components/form.module.css'
-import type { Currency } from '../spaces/api.ts'
 import { signUp } from './api.ts'
 import type { UserCreate } from './api.ts'
 import AuthLayout from './AuthLayout.tsx'
 import styles from './AuthLayout.module.css'
 
-// The currency starts empty, so that it is a choice and not a default.
-type SignUpForm = Omit<UserCreate, 'main_currency'> & {
-  main_currency: Currency | null
-}
-
-const EMPTY_FORM: SignUpForm = {
+const INITIAL_FORM: UserCreate = {
   name: '',
   email: '',
   password: '',
   space_name: '',
-  main_currency: null,
+  main_currency: 'USD',
 }
 
 type SignUpScreenProps = {
@@ -30,21 +24,20 @@ type SignUpScreenProps = {
 }
 
 function SignUpScreen({ onLoggedIn, onLogInInstead }: SignUpScreenProps) {
-  const [form, setForm] = useState(EMPTY_FORM)
+  const [form, setForm] = useState(INITIAL_FORM)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  function update(changes: Partial<SignUpForm>) {
+  function update(changes: Partial<UserCreate>) {
     setForm((current) => ({ ...current, ...changes }))
   }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (form.main_currency === null) return
     setSending(true)
     setError(null)
     try {
-      await signUp({ ...form, main_currency: form.main_currency })
+      await signUp(form)
       onLoggedIn()
     } catch (reason) {
       setError(getMessage(reason))

@@ -2,16 +2,10 @@ from typing import Annotated
 
 from pydantic import BaseModel, StringConstraints
 
-from app.spaces.schemas import Currency
+from app.spaces.schemas import Currency, Name
 
-# Postgres cannot store NUL characters, so the patterns refuse them.
-Name = Annotated[
-    str,
-    StringConstraints(
-        strip_whitespace=True, min_length=1, max_length=100, pattern=r"^[^\x00]+$"
-    ),
-]
-# Lowercased, because the database compares emails exactly as stored.
+# Lowercased, because the database compares emails exactly as stored. Postgres cannot
+# store NUL characters, so the pattern refuses them.
 Email = Annotated[
     str,
     StringConstraints(

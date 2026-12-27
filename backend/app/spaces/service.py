@@ -1,3 +1,5 @@
+from collections.abc import Sequence
+
 from sqlmodel import Session, select
 
 from app.spaces.models import Space, SpaceMember
@@ -22,3 +24,13 @@ def find_member_space(session: Session, space_id: int, user_id: int) -> Space | 
         .join(SpaceMember)
         .where(Space.id == space_id, SpaceMember.user_id == user_id)
     ).one_or_none()
+
+
+def list_spaces(session: Session, user_id: int) -> Sequence[Space]:
+    """The spaces the user is a member of, oldest first."""
+    return session.exec(
+        select(Space)
+        .join(SpaceMember)
+        .where(SpaceMember.user_id == user_id)
+        .order_by(Space.created_at, Space.id)
+    ).all()

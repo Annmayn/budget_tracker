@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { getMessage } from '../../api/client.ts'
 import ErrorMessage from '../../components/ErrorMessage.tsx'
 import TextField from '../../components/TextField.tsx'
@@ -30,9 +30,11 @@ type CategoryFormProps = {
   category: Category | null
   onSaved: (category: Category) => void
   onBack: () => void
+  /** Shown below the fields. */
+  children?: ReactNode
 }
 
-function CategoryForm({ spaceId, category, onSaved, onBack }: CategoryFormProps) {
+function CategoryForm({ spaceId, category, onSaved, onBack, children }: CategoryFormProps) {
   const typeId = useId()
   const formRef = useRef<HTMLFormElement>(null)
   const [name, setName] = useState(category?.name ?? '')
@@ -101,6 +103,7 @@ function CategoryForm({ spaceId, category, onSaved, onBack }: CategoryFormProps)
             )}
             <IconPicker value={icon} onChange={setIcon} />
             <ColorPicker value={color} onChange={setColor} />
+            {children}
           </div>
           <div className={screenStyles.footer}>
             {error !== null && <ErrorMessage message={error} />}

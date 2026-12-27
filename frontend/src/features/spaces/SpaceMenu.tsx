@@ -48,7 +48,8 @@ function SpaceMenu({
 
   function handleCreated(space: Space) {
     onCreated(space)
-    close()
+    // Closed while it was being created: do not pull the user out of another space.
+    if (dialogRef.current !== null) handleSwitch(space)
   }
 
   async function handleLogOut() {
@@ -105,7 +106,12 @@ function SpaceMenu({
                 </li>
               ))}
             </ul>
-            <button className={styles.action} type="button" onClick={() => setCreating(true)}>
+            <button
+              className={styles.action}
+              type="button"
+              disabled={sending}
+              onClick={() => setCreating(true)}
+            >
               <Icon name="plus" />
               New space
             </button>

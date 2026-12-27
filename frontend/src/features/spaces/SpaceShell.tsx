@@ -31,7 +31,6 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
 
   function handleCreated(space: Space) {
     setSpaces((current) => [...current, space])
-    switchTo(space)
   }
 
   return (

@@ -12,7 +12,9 @@ export class ApiError extends Error {
 
 /** What to show for anything that was thrown. */
 export function getMessage(reason: unknown): string {
-  return reason instanceof Error ? reason.message : 'Something went wrong'
+  if (reason instanceof ApiError) return reason.message
+  // `fetch` itself failed, and its own message differs per browser.
+  return 'Something went wrong. Check your connection and try again.'
 }
 
 /** The name of the field in a validation error, such as `main currency`. */

@@ -66,3 +66,7 @@ export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
   const response = await send('PATCH', path, body)
   return response.json()
 }
+
+export async function apiDelete(path: string): Promise<void> {
+  await send('DELETE', path)
+}

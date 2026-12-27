@@ -1,0 +1,47 @@
+.header {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  padding: 0 var(--space-4) var(--space-4);
+  overflow: hidden;
+  background: var(--color-header);
+}
+
+.tall {
+  height: 290px;
+}
+
+.short {
+  height: 150px;
+}
+
+.ring {
+  position: absolute;
+  top: -84px;
+  right: -92px;
+  width: 230px;
+}
+
+.title {
+  position: relative;
+  max-width: 6em;
+  margin: 0;
+  font-size: var(--text-display);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--space-3) var(--space-4);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}

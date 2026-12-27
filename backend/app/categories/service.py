@@ -3,16 +3,9 @@ from collections.abc import Sequence
 from sqlmodel import Session, func, select
 
 from app.categories.constants import DEFAULT_CATEGORIES
+from app.categories.exceptions import CategoriesChangedError, CategoryNotFoundError
 from app.categories.models import Category
 from app.categories.schemas import CategoryCreate, CategoryOrder, CategoryUpdate
-
-
-class CategoryNotFoundError(Exception):
-    pass
-
-
-class CategoriesChangedError(Exception):
-    """The new order is not for the categories the space has now."""
 
 
 def add_default_categories(session: Session, space_id: int) -> None:

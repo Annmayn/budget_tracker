@@ -13,11 +13,13 @@ app/
   main.py          creates the app and includes routers, nothing else
   config.py        settings read from the environment
   db.py            engine and session dependency
+  errors.py        AppError, the base of every error, and the validation error handler
   <feature>/
     models.py      database tables
     schemas.py     request and response bodies
     routes.py      HTTP only: parse, call the service, return
     service.py     business logic and queries
+    exceptions.py  this feature's errors, with their status and message
 migrations/        Alembic
 tests/             mirrors app/
 ```
@@ -34,7 +36,7 @@ Create a file only when the feature needs it.
 
 - Never return a table model. Each route declares a response schema, so `password_hash` and similar cannot leak.
 - Name schemas `CategoryCreate`, `CategoryUpdate`, `CategoryRead`.
-- Services raise domain exceptions, not `HTTPException`. Routes or exception handlers turn those into HTTP errors.
+- Never raise `HTTPException` itself. Raise a subclass of `AppError` (`app/errors.py`) that sets `status_code` and `detail`, from the service or dependency that finds the problem. Routes do not catch and translate it.
 - Status codes: 201 create, 204 delete, 401 not logged in, 404 missing or not a member of the space, 409 conflict, 422 invalid input.
 
 ## Database

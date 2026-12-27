@@ -1,8 +1,9 @@
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, Response
+from fastapi import Depends, Response
 
 from app.auth.cookies import SessionToken, set_session_cookie
+from app.auth.exceptions import NotLoggedInError
 from app.auth.models import User
 from app.auth.service import find_session_user, renew_session
 from app.db import SessionDep
@@ -13,7 +14,7 @@ def current_user(
 ) -> User:
     user = find_session_user(session, token) if token is not None else None
     if user is None:
-        raise HTTPException(401, "Not logged in")
+        raise NotLoggedInError
     if renew_session(session, token):
         # Committed here, because routes that only read never commit.
         session.commit()

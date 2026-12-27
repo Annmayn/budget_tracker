@@ -1,10 +1,8 @@
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, Response
 
 from app.auth.cookies import SessionToken, clear_session_cookie, set_session_cookie
 from app.auth.schemas import SessionCreate, UserCreate, UserRead
 from app.auth.service import (
-    EmailTakenError,
-    WrongCredentialsError,
     authenticate,
     end_session,
     sign_up,
@@ -17,10 +15,7 @@ router = APIRouter()
 
 @router.post("/users", status_code=201)
 def create_user(data: UserCreate, session: SessionDep, response: Response) -> UserRead:
-    try:
-        user = sign_up(session, data)
-    except EmailTakenError as error:
-        raise HTTPException(409, "Email already registered") from error
+    user = sign_up(session, data)
     token = start_session(session, user.id)
     session.commit()
     set_session_cookie(response, token)
@@ -31,10 +26,7 @@ def create_user(data: UserCreate, session: SessionDep, response: Response) -> Us
 def create_session(
     data: SessionCreate, session: SessionDep, response: Response
 ) -> UserRead:
-    try:
-        user = authenticate(session, data)
-    except WrongCredentialsError as error:
-        raise HTTPException(401, "Wrong email or password") from error
+    user = authenticate(session, data)
     token = start_session(session, user.id)
     session.commit()
     set_session_cookie(response, token)

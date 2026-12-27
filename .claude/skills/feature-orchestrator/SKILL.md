@@ -19,7 +19,30 @@ If this skill is invoked on its own, list the features in `.plans/`, show the st
 
 - **Start:** if this conversation already ran another workflow command, or the same one for another step, stop before doing anything else. Ask the user to run `/clear` and then the command again. Continue here only if they say to.
 - **During:** the next command sees only the files and git, not this conversation. Record anything it needs in the step's "Progress" section.
-- **End:** update the step's status, sync ClickUp, then tell the user to run `/clear` followed by the next command, written out in full with its step file.
+- **End:** update the step's status, sync ClickUp, then give the final summary.
+
+## Final summary
+
+Every command ends with a summary in this shape, also when it stops early:
+
+```markdown
+**Changed**
+- <what is different now, and where>
+
+**Needs your review**
+- <decisions, deviations, open findings, failed checks or unmet "Done when" items>
+
+**Good to know**
+- <check results, size, ClickUp status, anything else the user may need>
+
+**Next:** `/clear`, then `<next command with its step file>`
+```
+
+- Use short bullets, one point each, most important first. No paragraphs, and no retelling of how the work was done.
+- Leave out a section that has nothing in it, except "Needs your review": write "Nothing" there.
+- Never drop a failure, a deviation or a skipped check to keep it short. Group what passed into one bullet.
+- Point to the step or notes file for detail instead of repeating it.
+- If something must happen before the next command, such as a commit, a merge or an answer from the user, say so under "Next".
 
 ## Files
 

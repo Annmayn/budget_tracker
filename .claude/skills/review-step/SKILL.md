@@ -31,7 +31,7 @@ List findings, most serious first:
 - **Must fix:** bugs, broken conventions, missing or extra scope, failing checks, a size limit exceeded.
 - **Consider:** real but minor improvements.
 
-Each finding gives `file:line`, what is wrong, the rule it breaks or how it fails, and the fix. Then give the check results and the size. If there are no findings, say so plainly.
+Each finding gives `file:line`, what is wrong, the rule it breaks or how it fails, and the fix. Use the final summary from the shared rules, with the findings under "Needs your review", one short bullet each, and the check results and size under "Good to know". If there are no findings, say so plainly.
 
 Record the findings under "Progress" before asking which to fix, so they survive the session. After fixing, rerun the checks and the step-size script, and review the fixes. Then record what happened to each finding: fixed, or accepted and why.
 

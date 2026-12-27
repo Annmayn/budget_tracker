@@ -34,4 +34,4 @@ Read `.claude/skills/feature-orchestrator/SKILL.md` first. It defines the sessio
 3. Run the step-size script.
 4. Record every deviation with its reason under "Progress", and set the status to `implemented`. If the work stops before the step is complete, leave it as `implementing` and record where to resume.
 
-Report what was built, the result of each check and "Done when" item, the size, and every deviation with its reason. Do not commit, tick boxes in the step file or create the notes file. Next, in a new session, is `/review-step <step-file>`.
+End with the final summary from the shared rules. It covers what was built, the check and "Done when" results, the size, and every deviation with its reason. Do not commit, tick boxes in the step file or create the notes file. Next, in a new session, is `/review-step <step-file>`.

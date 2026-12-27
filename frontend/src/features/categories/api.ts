@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from '../../api/client.ts'
+import { apiGet, apiPost, apiPut } from '../../api/client.ts'
 
 export type CategoryType = 'expense' | 'income'
 
@@ -21,4 +21,26 @@ export function getCategories(spaceId: number): Promise<Category[]> {
 
 export function createCategory(spaceId: number, data: CategoryCreate): Promise<Category> {
   return apiPost<Category>(`/spaces/${spaceId}/categories`, data)
+}
+
+export type CategoryUpdate = Pick<Category, 'name' | 'icon' | 'color'>
+
+export function updateCategory(
+  spaceId: number,
+  categoryId: number,
+  data: CategoryUpdate,
+): Promise<Category> {
+  return apiPut<Category>(`/spaces/${spaceId}/categories/${categoryId}`, data)
+}
+
+/** Takes every category of the type, in the new order, and returns them in it. */
+export function reorderCategories(
+  spaceId: number,
+  type: CategoryType,
+  categoryIds: number[],
+): Promise<Category[]> {
+  return apiPut<Category[]>(`/spaces/${spaceId}/categories/order`, {
+    type,
+    category_ids: categoryIds,
+  })
 }

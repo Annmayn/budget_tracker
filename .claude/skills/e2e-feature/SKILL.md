@@ -15,6 +15,7 @@ The command skills cannot be invoked with the Skill tool. For each phase, read `
 
 ## What is different
 
+- **Decide, do not ask.** Where a command skill says to ask, confirm or get approval, make the decision yourself, record it and carry on. Ask only about the blocking cases under "Decisions".
 - **One session.** Do not stop for `/clear` between commands, and do not end each one with a final summary. Give a one-line update after each phase instead. Still record everything in the step files, so an interrupted run can resume.
 - **One branch and one pull request.** All steps go on one branch, `feature/<feature>`, instead of a branch per step. A step may start when the earlier ones are finished and committed. They do not have to be in `main`.
 - **Each step has its own base.** Record `base: <commit>` under the step's "Progress" when it starts, from `git rev-parse HEAD`. Measure and review only what changed since then: `step-size.sh <base>`, and `git diff <base>` plus untracked files.
@@ -23,10 +24,13 @@ The command skills cannot be invoked with the Skill tool. For each phase, read `
 
 ## 1. Plan
 
-1. Run `git status`. If there are uncommitted changes, ask what to do with them.
+1. Run `git status`. Uncommitted changes that are not this feature's own unfinished work are a blocking question: never commit, stash or discard them yourself.
 2. If the feature already has step files, skip planning. Show where it stands and resume at the next step, on its existing branch.
-3. Otherwise follow `plan-feature`. Put the ClickUp match, the open questions and the proposed split to the user together. **This is the one planned stop:** get everything needed to finish without them, including approval of any new dependency.
-4. Once the split is approved, run `git fetch` and create the branch: `git switch --no-track -c feature/<feature> origin/main`. If it already exists, ask.
+3. Otherwise follow `plan-feature`. Show the split, then go straight on without waiting for approval.
+   - If the plan covers several features and none was named, take the first one that is not built yet.
+   - Link a ClickUp task only if it clearly is this feature. If in doubt, write `ClickUp: none`.
+   - Look for blocking questions in the whole feature now, and ask them together, so the rest can run without the user.
+4. Run `git fetch` and create the branch: `git switch --no-track -c feature/<feature> origin/main`. If the name is taken by other work, add a suffix, such as `feature/<feature>-2`.
 
 ## 2. Build each step
 
@@ -44,24 +48,33 @@ For each step in order:
 - Stage files by name, not with `git add -A`. Look at the staged diff for secrets and unrelated files.
 - Follow the commit rules in the root `CLAUDE.md`. Do not rewrite commits that are already pushed.
 
-## When to stop and ask
+## Decisions
 
-Stop only when going on would mean guessing or breaking a rule:
+Make simple decisions yourself: names, layout, wording, validation details, defaults, the order and split of steps, and small gaps or contradictions in the plan. Choose in this order:
 
-- The step is wrong, conflicts with the code, or needs a dependency nobody approved.
-- The step will pass a size limit. Propose a split.
-- A check or a "Must fix" finding is still failing after two real attempts.
-- The work needs something only the user can do, such as a secret or an account.
+1. What the plan, the `CLAUDE.md` files and `.plans/PLAN.md` say.
+2. How the existing code already does it.
+3. The simplest option that is easy to change later.
 
-Record where to resume, then give the final summary. Do not push unfinished work unless the user asks.
+Do not use a decision to add scope. Record each one under the step's "Progress" as `decided: <choice>, because <reason>`, or under "Decisions" in `plan.md` if it was made while planning. If a step will pass a size limit, split the rest into a new step and carry on.
+
+A question is **blocking** only if no safe choice exists:
+
+- The plan can be read in ways that lead to clearly different features, and nothing in the repo settles it.
+- It needs a new dependency that the plan does not name. The root `CLAUDE.md` requires a yes.
+- It could lose data, weaken security or access rules, or break a rule in `.plans/PLAN.md`.
+- It needs something only the user has, such as a secret, an account or a decision about uncommitted work.
+- A check or a "Must fix" finding still fails after two real attempts.
+
+Before asking, finish any work that does not depend on the answer. Ask all open questions at once, each with a recommended answer. If the run has to end there, record where to resume and give the final summary. Do not push unfinished work unless the user asks.
 
 ## 3. Open the pull request
 
 Only when every step has a notes file, the checks pass on the whole branch and `git status` is clean:
 
-1. Run `git fetch`. If `origin/main` has moved and conflicts with the branch, stop and ask.
+1. Run `git fetch`. If `origin/main` has moved and conflicts with the branch, merge it in, resolve the conflicts and rerun the checks. Ask only if a conflict cannot be resolved without dropping someone's work.
 2. Push the branch, as a command of its own: `git push -u origin feature/<feature>`.
-3. Write the pull request body to a `.md` file in the scratchpad, then open one pull request into `main`, also as a command of its own: `gh pr create --base main --head feature/<feature> --title "<title>" --body-file <file>.md`. The body has what changed, step by step, what needs reviewing, how it was tested and what is left open.
+3. Write the pull request body to a `.md` file in the scratchpad, then open one pull request into `main`, also as a command of its own: `gh pr create --base main --head feature/<feature> --title "<title>" --body-file <file>.md`. The body has what changed, step by step, the decisions made, what needs reviewing, how it was tested and what is left open.
 
 `.claude/hooks/guard_push.py` lets exactly these two commands run without a prompt. Any other form, such as chaining them with `cd` or adding an option, makes it ask.
 
@@ -72,6 +85,7 @@ Running this command is the user's permission for this push and this pull reques
 Use the final summary from the shared rules, for the whole feature, with the pull request link as the first line:
 
 - **Changed:** what the feature does now, one bullet per step.
+- **Decisions made for you:** every decision a user might have made differently, one bullet each: what was chosen, why, and what to change to undo it. Put this section right after "Changed". Leave out trivial ones, and write "None" if there were none.
 - **Needs your review:** deviations, accepted findings, changes to the plan, and the parts of the code that most need a human look.
 - **Good to know:** check results, number of commits, total size, ClickUp status, and anything needed to try it, such as a migration or a new `.env` value.
 - **Next:** review and merge the pull request.

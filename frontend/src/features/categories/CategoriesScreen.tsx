@@ -3,11 +3,13 @@ import { getMessage } from '../../api/client.ts'
 import ErrorMessage from '../../components/ErrorMessage.tsx'
 import Icon from '../../components/Icon.tsx'
 import formStyles from '../../components/form.module.css'
-import { getCategories } from './api.ts'
+import { getCategories, reorderCategories } from './api.ts'
 import type { Category, CategoryType } from './api.ts'
 import styles from './CategoriesScreen.module.css'
 import CategoryForm from './CategoryForm.tsx'
 import CategoryIcon from './CategoryIcon.tsx'
+import MoveButtons from './MoveButtons.tsx'
+import { moveTo, sortByIds } from './order.ts'
 import ScreenHeader from './ScreenHeader.tsx'
 
 const SECTIONS: { type: CategoryType; title: string }[] = [
@@ -35,6 +37,8 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
   const [form, setForm] = useState<OpenForm | null>(null)
   // The form that was open last. The button that opened it takes the focus again.
   const [closedForm, setClosedForm] = useState<OpenForm | null>(null)
+  const [savingOrder, setSavingOrder] = useState(false)
+  const [orderError, setOrderError] = useState<string | null>(null)
 
   useEffect(() => {
     let ignore = false
@@ -56,6 +60,39 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
     setAttempt(attempt + 1)
   }
 
+  function getIds(type: CategoryType): number[] {
+    if (state.status !== 'ready') return []
+    return state.categories.filter((category) => category.type === type).map(({ id }) => id)
+  }
+
+  function applyOrder(ids: number[]) {
+    setState((current) =>
+      current.status === 'ready'
+        ? { status: 'ready', categories: sortByIds(current.categories, ids) }
+        : current,
+    )
+  }
+
+  /** Shows the new order at once, and the old one again if it cannot be saved. */
+  async function saveOrder(type: CategoryType, ids: number[]) {
+    const oldIds = getIds(type)
+    applyOrder(ids)
+    setSavingOrder(true)
+    setOrderError(null)
+    try {
+      await reorderCategories(spaceId, type, ids)
+    } catch (reason) {
+      applyOrder(oldIds)
+      setOrderError(getMessage(reason))
+    }
+    setSavingOrder(false)
+  }
+
+  function openForm(category: Category | null) {
+    setForm({ category })
+    setOrderError(null)
+  }
+
   function handleSaved(saved: Category) {
     // Opened again before it was saved: with the old values, saving again would undo it.
     setForm((current) => (current?.category?.id === saved.id ? { category: saved } : current))
@@ -73,18 +110,31 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
   }
 
   if (form !== null) {
+    const { category } = form
+    const ids = category === null ? [] : getIds(category.type)
     return (
       <CategoryForm
         // Starts again with the saved values, if they arrive while the form is open.
-        key={JSON.stringify(form.category)}
+        key={JSON.stringify(category)}
         spaceId={spaceId}
-        category={form.category}
+        category={category}
         onSaved={handleSaved}
         onBack={() => {
           setForm(null)
           setClosedForm(form)
+          setOrderError(null)
         }}
-      />
+      >
+        {category !== null && (
+          <MoveButtons
+            index={ids.indexOf(category.id)}
+            count={ids.length}
+            saving={savingOrder}
+            error={orderError}
+            onMove={(index) => saveOrder(category.type, moveTo(ids, category.id, index))}
+          />
+        )}
+      </CategoryForm>
     )
   }
 
@@ -123,7 +173,7 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
                         type="button"
                         aria-label={`Edit ${category.name}`}
                         autoFocus={closedForm?.category?.id === category.id}
-                        onClick={() => setForm({ category })}
+                        onClick={() => openForm(category)}
                       >
                         <span className={styles.circle}>
                           <CategoryIcon name={category.icon} />
@@ -143,7 +193,7 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
             className={styles.add}
             type="button"
             autoFocus={closedForm !== null && closedForm.category === null}
-            onClick={() => setForm({ category: null })}
+            onClick={() => openForm(null)}
           >
             <Icon name="plus" />
             New category

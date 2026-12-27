@@ -36,17 +36,21 @@ def test_new_space_starts_with_the_default_categories_in_order(
             for item in categories
         ] == [
             ("expense", 0, "Food", "utensils", "orange"),
-            ("expense", 1, "Transport", "bus", "blue"),
-            ("expense", 2, "Home", "house", "indigo"),
-            ("expense", 3, "Fun", "party-popper", "pink"),
-            ("expense", 4, "Health", "heart-pulse", "teal"),
-            ("expense", 5, "Shopping", "shopping-bag", "amber"),
-            ("expense", 6, "Education", "graduation-cap", "purple"),
-            ("expense", 7, "Gifts", "gift", "brown"),
+            ("expense", 1, "Eating out", "pizza", "ink"),
+            ("expense", 2, "Transport", "bus", "blue"),
+            ("expense", 3, "Taxi", "car", "slate"),
+            ("expense", 4, "Home", "house", "indigo"),
+            ("expense", 5, "Fun", "party-popper", "pink"),
+            ("expense", 6, "Health", "heart-pulse", "teal"),
+            ("expense", 7, "Shopping", "shopping-bag", "amber"),
+            ("expense", 8, "Education", "graduation-cap", "purple"),
+            ("expense", 9, "Gifts", "gift", "brown"),
             ("income", 0, "Salary", "banknote", "teal"),
             ("income", 1, "Freelance", "laptop", "blue"),
-            ("income", 2, "Gifts", "gift", "brown"),
-            ("income", 3, "Other", "wallet", "slate"),
+            ("income", 2, "Interest", "piggy-bank", "amber"),
+            ("income", 3, "Stock", "chart-line", "purple"),
+            ("income", 4, "Gifts", "gift", "brown"),
+            ("income", 5, "Other", "wallet", "slate"),
         ]
 
 

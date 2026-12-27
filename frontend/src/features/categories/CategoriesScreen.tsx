@@ -7,7 +7,7 @@ import { getCategories, reorderCategories } from './api.ts'
 import type { Category, CategoryType } from './api.ts'
 import styles from './CategoriesScreen.module.css'
 import CategoryForm from './CategoryForm.tsx'
-import CategoryIcon from './CategoryIcon.tsx'
+import CategoryGrid from './CategoryGrid.tsx'
 import MoveButtons from './MoveButtons.tsx'
 import { moveTo, sortByIds } from './order.ts'
 import ScreenHeader from './ScreenHeader.tsx'
@@ -169,6 +169,9 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
           </div>
         )}
         {isEmpty && <p className={styles.note}>This space has no categories yet.</p>}
+        {state.status === 'ready' && !isEmpty && (
+          <p className={styles.hint}>Hold and drag to change the order.</p>
+        )}
         {state.status === 'ready' &&
           SECTIONS.map(({ type, title }) => {
             const categories = state.categories[type]
@@ -176,24 +179,13 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
             return (
               <section key={type}>
                 <h2 className={styles.sectionTitle}>{title}</h2>
-                <ul className={styles.grid}>
-                  {categories.map((category) => (
-                    <li key={category.id}>
-                      <button
-                        className={styles.tile}
-                        type="button"
-                        aria-label={`Edit ${category.name}`}
-                        autoFocus={closedForm?.category?.id === category.id}
-                        onClick={() => openForm(category)}
-                      >
-                        <span className={styles.circle}>
-                          <CategoryIcon name={category.icon} />
-                        </span>
-                        <span className={styles.name}>{category.name}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                <CategoryGrid
+                  categories={categories}
+                  saving={savingOrder}
+                  focusId={closedForm?.category?.id}
+                  onOpen={openForm}
+                  onReorder={(movedId, ids) => saveOrder(type, movedId, ids)}
+                />
               </section>
             )
           })}

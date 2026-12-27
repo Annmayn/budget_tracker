@@ -5,7 +5,7 @@ import ErrorMessage from '../../components/ErrorMessage.tsx'
 import TextField from '../../components/TextField.tsx'
 import formStyles from '../../components/form.module.css'
 import { createCategory, updateCategory } from './api.ts'
-import type { Category, CategoryType } from './api.ts'
+import type { Category, CategoryCreate, CategoryType } from './api.ts'
 import screenStyles from './CategoriesScreen.module.css'
 import styles from './CategoryForm.module.css'
 import CategoryIcon from './CategoryIcon.tsx'
@@ -18,6 +18,13 @@ const TYPES: { type: CategoryType; label: string }[] = [
   { type: 'expense', label: 'Expense' },
   { type: 'income', label: 'Income' },
 ]
+
+const NEW_CATEGORY: CategoryCreate = {
+  name: '',
+  icon: 'utensils',
+  color: 'orange',
+  type: 'expense',
+}
 
 function getSubmitLabel(isNew: boolean, sending: boolean): string {
   if (isNew) return sending ? 'Adding…' : 'Add category'
@@ -37,21 +44,23 @@ type CategoryFormProps = {
 function CategoryForm({ spaceId, category, onSaved, onBack, children }: CategoryFormProps) {
   const typeId = useId()
   const formRef = useRef<HTMLFormElement>(null)
-  const [name, setName] = useState(category?.name ?? '')
-  const [type, setType] = useState<CategoryType>('expense')
-  const [icon, setIcon] = useState(category?.icon ?? 'utensils')
-  const [color, setColor] = useState(category?.color ?? 'orange')
+  const [form, setForm] = useState<CategoryCreate>(category ?? NEW_CATEGORY)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  function update(changes: Partial<CategoryCreate>) {
+    setForm((current) => ({ ...current, ...changes }))
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setSending(true)
     setError(null)
+    const { name, icon, color } = form
     try {
       onSaved(
         category === null
-          ? await createCategory(spaceId, { name, icon, color, type })
+          ? await createCategory(spaceId, form)
           : await updateCategory(spaceId, category.id, { name, icon, color }),
       )
       // Already left while it was being saved: do not close what is open now.
@@ -69,16 +78,16 @@ function CategoryForm({ spaceId, category, onSaved, onBack, children }: Category
         <form className={styles.column} ref={formRef} onSubmit={handleSubmit}>
           <div className={styles.fields}>
             <div className={styles.top}>
-              <span className={styles.preview} style={{ borderColor: getColorValue(color) }}>
-                <CategoryIcon name={icon} size={44} />
+              <span className={styles.preview} style={{ borderColor: getColorValue(form.color) }}>
+                <CategoryIcon name={form.icon} size={44} />
               </span>
               <div className={styles.name}>
                 <TextField
                   label="Name"
                   required
                   maxLength={100}
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
+                  value={form.name}
+                  onChange={(event) => update({ name: event.target.value })}
                 />
               </div>
             </div>
@@ -92,8 +101,8 @@ function CategoryForm({ spaceId, category, onSaved, onBack, children }: Category
                       <input
                         type="radio"
                         name={typeId}
-                        checked={option.type === type}
-                        onChange={() => setType(option.type)}
+                        checked={option.type === form.type}
+                        onChange={() => update({ type: option.type })}
                       />
                       {option.label}
                     </label>
@@ -101,8 +110,8 @@ function CategoryForm({ spaceId, category, onSaved, onBack, children }: Category
                 </div>
               </fieldset>
             )}
-            <IconPicker value={icon} onChange={setIcon} />
-            <ColorPicker value={color} onChange={setColor} />
+            <IconPicker value={form.icon} onChange={(icon) => update({ icon })} />
+            <ColorPicker value={form.color} onChange={(color) => update({ color })} />
             {children}
           </div>
           <div className={screenStyles.footer}>

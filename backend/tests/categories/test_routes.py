@@ -57,7 +57,7 @@ def test_new_space_lists_its_default_categories(
 ) -> None:
     listed = client.get(url(space)).json()
 
-    assert [item["type"] for item in listed] == ["expense"] * 8 + ["income"] * 4
+    assert [item["type"] for item in listed] == ["expense"] * 10 + ["income"] * 6
     assert listed[0] == {
         "id": listed[0]["id"],
         "name": "Food",
@@ -95,7 +95,7 @@ def test_position_decides_the_order_and_a_new_category_gets_the_next_one(
 
     assert session.get_one(Category, response.json()["id"]).position == 21
     names = get_names(client, space, "expense")
-    assert (names[0], names[-2:]) == ("Transport", ["Food", "Coffee"])
+    assert (names[0], names[-2:]) == ("Eating out", ["Food", "Coffee"])
 
 
 def test_space_without_categories_can_get_its_first(

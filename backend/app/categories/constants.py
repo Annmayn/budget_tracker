@@ -96,7 +96,9 @@ CategoryType = Literal["expense", "income"]
 DEFAULT_CATEGORIES: dict[CategoryType, list[tuple[str, IconName, ColorName]]] = {
     "expense": [
         ("Food", "utensils", "orange"),
+        ("Eating out", "pizza", "ink"),
         ("Transport", "bus", "blue"),
+        ("Taxi", "car", "slate"),
         ("Home", "house", "indigo"),
         ("Fun", "party-popper", "pink"),
         ("Health", "heart-pulse", "teal"),
@@ -107,6 +109,8 @@ DEFAULT_CATEGORIES: dict[CategoryType, list[tuple[str, IconName, ColorName]]] = 
     "income": [
         ("Salary", "banknote", "teal"),
         ("Freelance", "laptop", "blue"),
+        ("Interest", "piggy-bank", "amber"),
+        ("Stock", "chart-line", "purple"),
         ("Gifts", "gift", "brown"),
         ("Other", "wallet", "slate"),
     ],

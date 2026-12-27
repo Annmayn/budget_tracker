@@ -1,39 +1,26 @@
-import type { ReactNode } from 'react'
-
-export type IconName = 'alert' | 'chevron-down'
+import alert from '../images/icons/alert.svg'
+import chevronDown from '../images/icons/chevron-down.svg'
+import styles from './Icon.module.css'
 
 // Drawings from the open-source Lucide set.
-const DRAWINGS: Record<IconName, ReactNode> = {
-  alert: (
-    <>
-      <circle cx="12" cy="12" r="10" />
-      <path d="M12 8v4M12 16h.01" />
-    </>
-  ),
-  'chevron-down': <path d="m6 9 6 6 6-6" />,
+const ICONS = {
+  alert,
+  'chevron-down': chevronDown,
 }
 
 type IconProps = {
-  name: IconName
+  name: keyof typeof ICONS
   size?: number
 }
 
 /** Always decorative: the button or text around it carries the meaning. */
 function Icon({ name, size = 22 }: IconProps) {
   return (
-    <svg
+    <span
+      className={styles.icon}
       aria-hidden="true"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {DRAWINGS[name]}
-    </svg>
+      style={{ width: size, height: size, maskImage: `url("${ICONS[name]}")` }}
+    />
   )
 }
 

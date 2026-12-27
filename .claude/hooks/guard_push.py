@@ -2,9 +2,11 @@
 """PreToolUse hook: ask before a push.
 
 The exact push and pull request commands /e2e-feature uses for its own
-`feature/<feature>` branch run without a prompt. Any other push asks. Any other
-pull request command is left to the normal permissions. This replaces `ask` rules
-in settings.json, which no hook or skill can make exceptions to.
+`feature/` step branches run without a prompt. A pull request may go into `main`
+or into another `feature/` branch, because the steps are stacked. Any other push
+asks. Any other pull request command is left to the normal permissions. This
+replaces `ask` rules in settings.json, which no hook or skill can make exceptions
+to.
 """
 
 import json
@@ -37,7 +39,7 @@ def is_feature_pr(command):
     options = dict(zip(words[3::2], words[4::2]))
     return (
         options.keys() == {"--base", "--head", "--title", "--body-file"}
-        and options["--base"] == "main"
+        and re.fullmatch(rf"main|{BRANCH}", options["--base"]) is not None
         and re.fullmatch(BRANCH, options["--head"]) is not None
         and options["--body-file"].endswith(".md")
     )

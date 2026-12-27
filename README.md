@@ -26,10 +26,20 @@ The database settings in `.env` are applied only when the volume is first create
 ```sh
 cd backend
 uv sync
+uv run alembic upgrade head
 uv run uvicorn app.main:app --reload
 ```
 
-The API docs are at <http://127.0.0.1:8000/docs>.
+Run `uv run alembic upgrade head` again whenever new migrations arrive. The API docs are at <http://127.0.0.1:8000/docs>.
+
+To run the backend checks, with the database running:
+
+```sh
+uv run ruff format . && uv run ruff check .
+uv run pytest
+```
+
+The tests use their own database, `<POSTGRES_DB>_test`, which they recreate on every run.
 
 ### Frontend
 

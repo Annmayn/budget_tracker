@@ -8,4 +8,10 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
+  server: {
+    proxy: {
+      // Not `localhost`: it can resolve to IPv6, while uvicorn listens on IPv4.
+      '/api': 'http://127.0.0.1:8000',
+    },
+  },
 })

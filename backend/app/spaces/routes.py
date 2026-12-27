@@ -27,7 +27,7 @@ def create_space(
 
 
 @router.patch("/spaces/{space_id}")
-def update_space(
+def set_space_archived(
     data: SpaceUpdate, space: CurrentSpace, session: SessionDep
 ) -> SpaceRead:
     service.set_archived(session, space, data.archived)

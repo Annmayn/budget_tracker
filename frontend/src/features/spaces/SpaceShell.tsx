@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { getMessage } from '../../api/client.ts'
 import Icon from '../../components/Icon.tsx'
+import CategoriesScreen from '../categories/CategoriesScreen.tsx'
 import type { Space } from './api.ts'
 import { readLastSpaceId, saveLastSpaceId } from './lastSpace.ts'
 import SpaceMenu from './SpaceMenu.tsx'
@@ -23,6 +24,9 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
   const [spaces, setSpaces] = useState(initialSpaces)
   const [openId, setOpenId] = useState(() => pickSpaceId(initialSpaces))
   const [menuOpen, setMenuOpen] = useState(false)
+  const [categoriesOpen, setCategoriesOpen] = useState(false)
+  // The button that led away takes the focus again after coming back.
+  const [cameBack, setCameBack] = useState(false)
   // Kept here, so they outlast the menu: closing it does not stop a request.
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -43,6 +47,11 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
     if (openSpace === undefined && changed.archived_at === null) switchTo(changed)
   }
 
+  function closeMenu() {
+    setMenuOpen(false)
+    setError(null)
+  }
+
   async function send(request: () => Promise<void>) {
     setSending(true)
     setError(null)
@@ -54,6 +63,18 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
     setSending(false)
   }
 
+  if (categoriesOpen && openSpace !== undefined) {
+    return (
+      <CategoriesScreen
+        spaceId={openSpace.id}
+        onBack={() => {
+          setCategoriesOpen(false)
+          setCameBack(true)
+        }}
+      />
+    )
+  }
+
   return (
     <>
       <header className={styles.header}>
@@ -61,6 +82,7 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
           className={styles.spaceButton}
           type="button"
           aria-haspopup="dialog"
+          autoFocus={cameBack}
           onClick={() => setMenuOpen(true)}
         >
           <span className={styles.spaceName}>{openSpace?.name ?? 'Your spaces'}</span>
@@ -87,10 +109,11 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
           onSwitch={switchTo}
           onCreated={handleCreated}
           onChanged={handleChanged}
-          onClose={() => {
-            setMenuOpen(false)
-            setError(null)
+          onOpenCategories={() => {
+            closeMenu()
+            setCategoriesOpen(true)
           }}
+          onClose={closeMenu}
           onLoggedOut={onLoggedOut}
         />
       )}

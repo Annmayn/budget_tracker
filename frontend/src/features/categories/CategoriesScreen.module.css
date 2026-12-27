@@ -1,0 +1,94 @@
+/* Stays in view while a long list scrolls. */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  background: var(--color-surface);
+}
+
+.back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-title);
+  line-height: 1.1;
+}
+
+.content {
+  flex: 1;
+  padding: 0 var(--space-4) var(--space-3);
+}
+
+.note {
+  margin: var(--space-3) 0;
+  color: var(--color-muted);
+}
+
+.failed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.sectionTitle {
+  margin: 0;
+  padding: var(--space-2) 0 var(--space-1);
+  color: var(--color-muted);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: 0 calc(var(--space-1) * -1);
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-align: center;
+}
+
+.circle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--color-icon);
+}
+
+/* Two lines at most, so that one long name does not stretch its row. */
+.name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

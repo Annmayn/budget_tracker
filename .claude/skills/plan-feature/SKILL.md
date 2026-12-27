@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Input: $ARGUMENTS
 
-Read `.claude/skills/feature-orchestrator/SKILL.md` first. It defines the file layout, size limits and conventions.
+Read `.claude/skills/feature-orchestrator/SKILL.md` first. It defines the session rules, file layout, step status, size limits and conventions.
 
 This command writes only the feature's plan and step files. Do not write application code.
 
@@ -24,7 +24,7 @@ This command writes only the feature's plan and step files. Do not write applica
    - List every file with an estimated line count. Aim for about 200 lines, since estimates tend to run low. If a step could pass 10 files or 300 lines, split it.
 5. **Show the split** as a short table (step, goal, files, estimated lines) and get the user's approval before writing the step files.
 6. **Write the step files** next to `plan.md`, named `step_{sequence_number}_{step_feature_explanation}.md`, using the template below. If the folder already has steps, show what would change and ask first. Never alter or renumber a step that has a notes file.
-7. **Check coverage.** Confirm that every requirement and "Done when" in the plan belongs to a step, then name the first step to implement.
+7. **Check coverage.** Confirm that every requirement and "Done when" in the plan belongs to a step, then name the first step to implement and end the session as the shared rules describe.
 
 ## Feature folder
 
@@ -45,6 +45,7 @@ Name the folder after the feature, in kebab-case. If `.plans/<feature>/plan.md` 
 ```markdown
 # <NN>. <Step title>
 
+Status: planned
 Plan: `plan.md`, <section>
 Depends on: <earlier step files, or "nothing">
 
@@ -72,4 +73,8 @@ Total: <n> files, about <n> lines
 
 - [ ] <Behaviour that can be checked, with the test or action that proves it>
 - [ ] The checks pass
+
+## Progress
+
+- <YYYY-MM-DD> planned
 ```

@@ -11,9 +11,15 @@ A plan is split into small steps. Each step goes through the same cycle, one ste
 
 Each step has its own branch off `main`, created by `/implement-step`.
 
-The user starts each command. Finish the current one, name the next, and stop.
+The user starts each command, each in a new session. Finish the current one, name the next, and stop.
 
-If this skill is invoked on its own, list the features in `.plans/`, show which steps are finished, and name the next command to run. Change nothing.
+If this skill is invoked on its own, list the features in `.plans/`, show the status of each step, and name the next command to run. Change nothing.
+
+## Sessions
+
+- **Start:** if this conversation already ran another workflow command, or the same one for another step, stop before doing anything else. Ask the user to run `/clear` and then the command again. Continue here only if they say to.
+- **During:** the next command sees only the files and git, not this conversation. Record anything it needs in the step's "Progress" section.
+- **End:** update the step's status, then tell the user to run `/clear` followed by the next command, written out in full with its step file.
 
 ## Files
 
@@ -29,9 +35,27 @@ If this skill is invoked on its own, list the features in `.plans/`, show which 
 
 - Feature folders are kebab-case: `project-setup`.
 - Steps are `step_{sequence_number}_{step_feature_explanation}.md`, in snake_case with a two-digit number that gives the order: `step_01_add_health_endpoint.md`.
-- **A step is finished only when its `.notes.md` exists.** Only `/finish-step` creates that file.
+- **A step is finished only when its `.notes.md` exists.** Only `/finish-step` creates that file. If the step's status disagrees, the notes file wins: tell the user and correct the status.
 - The next step is the lowest-numbered step without a notes file.
 - `.plans/` is gitignored, so these files never count towards a step's size and are never committed.
+
+## Progress
+
+Each step file has a `Status:` line under its title and a "Progress" section at the end. Update the status when a command starts and again when it ends, not only at the end, so an interrupted session shows where it stopped.
+
+| Status | Meaning | Set by | Next command |
+|---|---|---|---|
+| `planned` | Not started | `/plan-feature` | `/implement-step` |
+| `implementing` | Code is being written | `/implement-step`, at the start | `/implement-step`, to continue |
+| `implemented` | Built, checks run, not reviewed | `/implement-step`, at the end | `/review-step` |
+| `reviewing` | Review started, or "Must fix" findings are open | `/review-step`, at the start | `/review-step`, to continue |
+| `reviewed` | No "Must fix" findings are open | `/review-step`, at the end | `/finish-step` |
+| `finished` | Notes file written | `/finish-step` | the next step, after commit and merge |
+
+- If the status does not fit the command being run, such as `/review-step` on a `planned` step, say so and ask before going on.
+- If a step file has no `Status:` line, work out the status from the notes file and git, confirm it with the user, and add it.
+- Under "Progress", add short dated entries: deviations with their reasons, review findings and what was decided about each, and where to resume if the work stopped early. Add to earlier entries instead of rewriting them.
+- After planning, commands change only the status and "Progress" in a step file. The rest stays as the record of what was planned, unless the user approves a change to the plan.
 
 ## Choosing the step
 

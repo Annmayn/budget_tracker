@@ -18,7 +18,7 @@ function isCurrency(value: string): value is Currency {
 
 type CurrencySelectProps = {
   label: string
-  value: Currency | null
+  value: Currency
   onChange: (currency: Currency) => void
 }
 
@@ -34,15 +34,11 @@ function CurrencySelect({ label, value, onChange }: CurrencySelectProps) {
         <select
           className={`${styles.input} ${styles.select}`}
           id={id}
-          required
-          value={value ?? ''}
+          value={value}
           onChange={(event) => {
             if (isCurrency(event.target.value)) onChange(event.target.value)
           }}
         >
-          <option value="" disabled>
-            Choose a currency
-          </option>
           {Object.entries(CURRENCY_NAMES).map(([code, name]) => (
             <option key={code} value={code}>
               {code}, {name}

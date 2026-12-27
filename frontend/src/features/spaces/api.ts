@@ -1,4 +1,4 @@
-import { apiGet, apiPatch, apiPost } from '../../api/client.ts'
+import { apiGet, apiPost } from '../../api/client.ts'
 
 export type Currency = 'USD' | 'EUR' | 'NPR' | 'CAD' | 'INR' | 'KRW'
 
@@ -23,6 +23,10 @@ export function createSpace(data: SpaceCreate): Promise<Space> {
   return apiPost<Space>('/spaces', data)
 }
 
-export function setSpaceArchived(spaceId: number, archived: boolean): Promise<Space> {
-  return apiPatch<Space>(`/spaces/${spaceId}`, { archived })
+export function archiveSpace(spaceId: number): Promise<Space> {
+  return apiPost<Space>(`/spaces/${spaceId}/archive`)
+}
+
+export function restoreSpace(spaceId: number): Promise<Space> {
+  return apiPost<Space>(`/spaces/${spaceId}/restore`)
 }

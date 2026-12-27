@@ -1,0 +1,25 @@
+.submit {
+  flex: none;
+  width: 100%;
+  height: 56px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: var(--text-button);
+  font-weight: 700;
+}
+
+.submit:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.error {
+  margin: 0;
+  padding: var(--space-2) var(--space-inset);
+  border-radius: 12px;
+  background: var(--color-error-soft);
+  color: var(--color-error);
+  font-weight: 600;
+}

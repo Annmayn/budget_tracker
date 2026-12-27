@@ -25,6 +25,9 @@ type LoadState =
 /** The form is open, for this category or for a new one. */
 type OpenForm = { category: Category | null }
 
+/** The move of this category could not be saved. */
+type OrderError = { categoryId: number; message: string }
+
 type CategoriesScreenProps = {
   spaceId: number
   onBack: () => void
@@ -38,7 +41,7 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
   // The form that was open last. The button that opened it takes the focus again.
   const [closedForm, setClosedForm] = useState<OpenForm | null>(null)
   const [savingOrder, setSavingOrder] = useState(false)
-  const [orderError, setOrderError] = useState<string | null>(null)
+  const [orderError, setOrderError] = useState<OrderError | null>(null)
 
   useEffect(() => {
     let ignore = false
@@ -74,7 +77,7 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
   }
 
   /** Shows the new order at once, and the old one again if it cannot be saved. */
-  async function saveOrder(type: CategoryType, ids: number[]) {
+  async function saveOrder(type: CategoryType, movedId: number, ids: number[]) {
     const oldIds = getIds(type)
     applyOrder(ids)
     setSavingOrder(true)
@@ -83,7 +86,7 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
       await reorderCategories(spaceId, type, ids)
     } catch (reason) {
       applyOrder(oldIds)
-      setOrderError(getMessage(reason))
+      setOrderError({ categoryId: movedId, message: getMessage(reason) })
     }
     setSavingOrder(false)
   }
@@ -122,7 +125,8 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
         onBack={() => {
           setForm(null)
           setClosedForm(form)
-          setOrderError(null)
+          // Already read in this form. The list shows the error of any other category.
+          if (orderError?.categoryId === category?.id) setOrderError(null)
         }}
       >
         {category !== null && (
@@ -130,8 +134,10 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
             index={ids.indexOf(category.id)}
             count={ids.length}
             saving={savingOrder}
-            error={orderError}
-            onMove={(index) => saveOrder(category.type, moveTo(ids, category.id, index))}
+            error={orderError?.categoryId === category.id ? orderError.message : null}
+            onMove={(index) =>
+              saveOrder(category.type, category.id, moveTo(ids, category.id, index))
+            }
           />
         )}
       </CategoryForm>
@@ -189,6 +195,7 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
       </main>
       {state.status === 'ready' && (
         <div className={styles.footer}>
+          {orderError !== null && <ErrorMessage message={orderError.message} />}
           <button
             className={styles.add}
             type="button"

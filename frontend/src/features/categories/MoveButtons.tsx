@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import ErrorMessage from '../../components/ErrorMessage.tsx'
 import styles from './CategoryForm.module.css'
 
@@ -12,6 +13,13 @@ type MoveButtonsProps = {
 
 /** Changes the order for people who can't hold and drag. */
 function MoveButtons({ index, count, saving, error, onMove }: MoveButtonsProps) {
+  const errorRef = useRef<HTMLDivElement>(null)
+
+  // The error is added below the buttons, where the footer would cover it.
+  useEffect(() => {
+    if (error !== null) errorRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [error])
+
   const steps = [
     { label: 'Move earlier', newIndex: index - 1, possible: index > 0 },
     { label: 'Move later', newIndex: index + 1, possible: index < count - 1 },
@@ -39,7 +47,11 @@ function MoveButtons({ index, count, saving, error, onMove }: MoveButtonsProps) 
           </button>
         ))}
       </div>
-      {error !== null && <ErrorMessage message={error} />}
+      {error !== null && (
+        <div className={styles.moveError} ref={errorRef}>
+          <ErrorMessage message={error} />
+        </div>
+      )}
     </fieldset>
   )
 }

@@ -9,3 +9,16 @@ dependencies = [
     "sqlmodel>=0.0.53",
     "uvicorn>=0.58.0",
 ]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.pytest.ini_options]
+# importlib mode lets test files in different features share a name.
+addopts = "--import-mode=importlib"
+pythonpath = ["."]
+testpaths = ["tests"]

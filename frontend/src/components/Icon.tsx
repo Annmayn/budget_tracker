@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-export type IconName = 'alert' | 'check' | 'chevron-down' | 'close' | 'log-out'
+export type IconName = 'alert' | 'check' | 'chevron-down' | 'close' | 'log-out' | 'plus'
 
 // Drawings from the open-source Lucide set.
 const DRAWINGS: Record<IconName, ReactNode> = {
@@ -14,6 +14,7 @@ const DRAWINGS: Record<IconName, ReactNode> = {
   'chevron-down': <path d="m6 9 6 6 6-6" />,
   close: <path d="M18 6 6 18M6 6l12 12" />,
   'log-out': <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />,
+  plus: <path d="M5 12h14M12 5v14" />,
 }
 
 type IconProps = {

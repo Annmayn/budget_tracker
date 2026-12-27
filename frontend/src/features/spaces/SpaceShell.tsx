@@ -13,19 +13,25 @@ function pickSpaceId(spaces: Space[]): number | null {
 }
 
 type SpaceShellProps = {
-  spaces: Space[]
+  initialSpaces: Space[]
   onLoggedOut: () => void
 }
 
 /** The frame around every screen of a space: its name, and the menu to switch. */
-function SpaceShell({ spaces, onLoggedOut }: SpaceShellProps) {
-  const [openId, setOpenId] = useState(() => pickSpaceId(spaces))
+function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
+  const [spaces, setSpaces] = useState(initialSpaces)
+  const [openId, setOpenId] = useState(() => pickSpaceId(initialSpaces))
   const [menuOpen, setMenuOpen] = useState(false)
   const openSpace = spaces.find((space) => space.id === openId)
 
   function switchTo(space: Space) {
     setOpenId(space.id)
     saveLastSpaceId(space.id)
+  }
+
+  function handleCreated(space: Space) {
+    setSpaces((current) => [...current, space])
+    switchTo(space)
   }
 
   return (
@@ -56,6 +62,7 @@ function SpaceShell({ spaces, onLoggedOut }: SpaceShellProps) {
           spaces={spaces}
           openSpaceId={openId}
           onSwitch={switchTo}
+          onCreated={handleCreated}
           onClose={() => setMenuOpen(false)}
           onLoggedOut={onLoggedOut}
         />

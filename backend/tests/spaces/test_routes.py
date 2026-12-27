@@ -100,7 +100,7 @@ def test_archived_space_stays_in_the_list_and_can_be_restored(
     create_space(session, user.id, "Work", "USD")
     before = utc_now()
 
-    archived = client.patch(f"/api/v1/spaces/{space.id}", json={"archived": True})
+    archived = client.post(f"/api/v1/spaces/{space.id}/archive")
 
     assert archived.status_code == 200
     archived_at = datetime.fromisoformat(archived.json()["archived_at"])
@@ -109,7 +109,7 @@ def test_archived_space_stays_in_the_list_and_can_be_restored(
     assert listed[0] == archived.json()
     assert listed[1]["archived_at"] is None
 
-    restored = client.patch(f"/api/v1/spaces/{space.id}", json={"archived": False})
+    restored = client.post(f"/api/v1/spaces/{space.id}/restore")
 
     assert restored.status_code == 200
     assert restored.json()["archived_at"] is None
@@ -124,21 +124,28 @@ def test_archiving_again_keeps_the_first_date(
     space.archived_at = first_date
     session.flush()
 
-    response = client.patch(f"/api/v1/spaces/{space.id}", json={"archived": True})
+    response = client.post(f"/api/v1/spaces/{space.id}/archive")
 
     assert datetime.fromisoformat(response.json()["archived_at"]) == first_date
 
 
-def test_non_member_cannot_archive_a_space(
+def test_non_member_cannot_archive_or_restore_a_space(
     client: TestClient, session: Session
 ) -> None:
-    space = create_space(session, add_user(session, "bina").id, "Work", "USD")
+    bina = add_user(session, "bina")
+    active = create_space(session, bina.id, "Work", "USD")
+    archived = create_space(session, bina.id, "Old", "USD")
+    archived.archived_at = utc_now()
+    session.flush()
 
-    response = client.patch(f"/api/v1/spaces/{space.id}", json={"archived": True})
+    archive = client.post(f"/api/v1/spaces/{active.id}/archive")
+    restore = client.post(f"/api/v1/spaces/{archived.id}/restore")
 
-    assert response.status_code == 404
-    session.refresh(space)
-    assert space.archived_at is None
+    assert archive.status_code == restore.status_code == 404
+    session.refresh(active)
+    session.refresh(archived)
+    assert active.archived_at is None
+    assert archived.archived_at is not None
 
 
 def test_spaces_need_a_logged_in_user(
@@ -150,8 +157,10 @@ def test_spaces_need_a_logged_in_user(
 
     assert client.get("/api/v1/spaces").status_code == 401
     assert client.post("/api/v1/spaces", json=body).status_code == 401
-    archive = client.patch(f"/api/v1/spaces/{space.id}", json={"archived": True})
+    archive = client.post(f"/api/v1/spaces/{space.id}/archive")
     assert archive.status_code == 401
+    restore = client.post(f"/api/v1/spaces/{space.id}/restore")
+    assert restore.status_code == 401
     session.refresh(space)
     assert space.archived_at is None
     assert session.exec(select(Space)).all() == [space]

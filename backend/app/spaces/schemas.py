@@ -19,10 +19,6 @@ class SpaceCreate(BaseModel):
     main_currency: Currency
 
 
-class SpaceUpdate(BaseModel):
-    archived: bool
-
-
 class SpaceRead(BaseModel):
     id: int
     name: str

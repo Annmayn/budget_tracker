@@ -4,7 +4,7 @@ import { getMessage } from '../../api/client.ts'
 import ErrorMessage from '../../components/ErrorMessage.tsx'
 import TextField from '../../components/TextField.tsx'
 import formStyles from '../../components/form.module.css'
-import { createCategory } from './api.ts'
+import { createCategory, updateCategory } from './api.ts'
 import type { Category, CategoryType } from './api.ts'
 import screenStyles from './CategoriesScreen.module.css'
 import styles from './CategoryForm.module.css'
@@ -19,19 +19,26 @@ const TYPES: { type: CategoryType; label: string }[] = [
   { type: 'income', label: 'Income' },
 ]
 
+function getSubmitLabel(isNew: boolean, sending: boolean): string {
+  if (isNew) return sending ? 'Adding…' : 'Add category'
+  return sending ? 'Saving…' : 'Save changes'
+}
+
 type CategoryFormProps = {
   spaceId: number
+  /** The category to edit, or null to add one. */
+  category: Category | null
   onSaved: (category: Category) => void
   onBack: () => void
 }
 
-function CategoryForm({ spaceId, onSaved, onBack }: CategoryFormProps) {
+function CategoryForm({ spaceId, category, onSaved, onBack }: CategoryFormProps) {
   const typeId = useId()
   const formRef = useRef<HTMLFormElement>(null)
-  const [name, setName] = useState('')
+  const [name, setName] = useState(category?.name ?? '')
   const [type, setType] = useState<CategoryType>('expense')
-  const [icon, setIcon] = useState('utensils')
-  const [color, setColor] = useState('orange')
+  const [icon, setIcon] = useState(category?.icon ?? 'utensils')
+  const [color, setColor] = useState(category?.color ?? 'orange')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -40,7 +47,11 @@ function CategoryForm({ spaceId, onSaved, onBack }: CategoryFormProps) {
     setSending(true)
     setError(null)
     try {
-      onSaved(await createCategory(spaceId, { name, icon, color, type }))
+      onSaved(
+        category === null
+          ? await createCategory(spaceId, { name, icon, color, type })
+          : await updateCategory(spaceId, category.id, { name, icon, color }),
+      )
       // Already left while it was being saved: do not close what is open now.
       if (formRef.current !== null) onBack()
     } catch (reason) {
@@ -51,7 +62,7 @@ function CategoryForm({ spaceId, onSaved, onBack }: CategoryFormProps) {
 
   return (
     <>
-      <ScreenHeader title="New category" onBack={onBack} />
+      <ScreenHeader title={category === null ? 'New category' : 'Edit category'} onBack={onBack} />
       <main className={styles.column}>
         <form className={styles.column} ref={formRef} onSubmit={handleSubmit}>
           <div className={styles.fields}>
@@ -69,29 +80,32 @@ function CategoryForm({ spaceId, onSaved, onBack }: CategoryFormProps) {
                 />
               </div>
             </div>
-            <fieldset className={styles.field}>
-              <legend className={styles.legend}>Type</legend>
-              <div className={styles.types}>
-                {TYPES.map((option) => (
-                  <label className={styles.type} key={option.type}>
-                    <input
-                      type="radio"
-                      name={typeId}
-                      checked={option.type === type}
-                      onChange={() => setType(option.type)}
-                    />
-                    {option.label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            {/* The type of a saved category can't change: its transactions would flip. */}
+            {category === null && (
+              <fieldset className={styles.field}>
+                <legend className={styles.legend}>Type</legend>
+                <div className={styles.types}>
+                  {TYPES.map((option) => (
+                    <label className={styles.type} key={option.type}>
+                      <input
+                        type="radio"
+                        name={typeId}
+                        checked={option.type === type}
+                        onChange={() => setType(option.type)}
+                      />
+                      {option.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
             <IconPicker value={icon} onChange={setIcon} />
             <ColorPicker value={color} onChange={setColor} />
           </div>
           <div className={screenStyles.footer}>
             {error !== null && <ErrorMessage message={error} />}
             <button className={formStyles.submit} type="submit" disabled={sending}>
-              {sending ? 'Adding…' : 'Add category'}
+              {getSubmitLabel(category === null, sending)}
             </button>
           </div>
         </form>

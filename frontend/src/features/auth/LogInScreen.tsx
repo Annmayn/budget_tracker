@@ -10,9 +10,10 @@ import styles from './AuthLayout.module.css'
 
 type LogInScreenProps = {
   onLoggedIn: () => void
+  onSignUpInstead: () => void
 }
 
-function LogInScreen({ onLoggedIn }: LogInScreenProps) {
+function LogInScreen({ onLoggedIn, onSignUpInstead }: LogInScreenProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [sending, setSending] = useState(false)
@@ -56,6 +57,12 @@ function LogInScreen({ onLoggedIn }: LogInScreenProps) {
           {sending ? 'Logging in…' : 'Log in'}
         </button>
       </form>
+      <p className={styles.otherScreen}>
+        New here?{' '}
+        <button className={styles.link} type="button" onClick={onSignUpInstead}>
+          Create an account
+        </button>
+      </p>
     </AuthLayout>
   )
 }

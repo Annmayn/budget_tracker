@@ -67,3 +67,23 @@
   flex-direction: column;
   gap: var(--space-3);
 }
+
+.firstSpace {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-line);
+}
+
+.otherScreen {
+  margin: auto 0 0;
+  padding-top: var(--space-2);
+  text-align: center;
+}
+
+.link {
+  min-height: var(--tap-target);
+  padding: 0 var(--space-1);
+  border: 0;
+  background: transparent;
+  font-weight: 700;
+  text-decoration: underline;
+}

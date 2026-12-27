@@ -1,6 +1,9 @@
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import URL, Engine, make_url, text
 from sqlmodel import Session, create_engine
@@ -27,8 +30,16 @@ def recreate_test_database() -> URL:
 
 
 @pytest.fixture(scope="session")
-def engine() -> Iterator[Engine]:
-    engine = create_engine(recreate_test_database())
+def alembic_config() -> Config:
+    config = Config(Path(__file__).parents[1] / "alembic.ini")
+    config.attributes["database_url"] = recreate_test_database()
+    return config
+
+
+@pytest.fixture(scope="session")
+def engine(alembic_config: Config) -> Iterator[Engine]:
+    command.upgrade(alembic_config, "head")
+    engine = create_engine(alembic_config.attributes["database_url"])
     yield engine
     engine.dispose()
 

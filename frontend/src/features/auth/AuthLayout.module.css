@@ -23,28 +23,6 @@
   width: 230px;
 }
 
-.ring circle {
-  transform-origin: center;
-}
-
-.ring .arc1 {
-  stroke: var(--color-ink);
-  stroke-dasharray: 172 217.6;
-  transform: rotate(20deg);
-}
-
-.ring .arc2 {
-  stroke: var(--color-ring);
-  stroke-dasharray: 110 279.6;
-  transform: rotate(182deg);
-}
-
-.ring .arc3 {
-  stroke: var(--color-selected);
-  stroke-dasharray: 93 296.6;
-  transform: rotate(287deg);
-}
-
 .title {
   position: relative;
   max-width: 6em;

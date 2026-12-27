@@ -1,6 +1,6 @@
 ---
 name: e2e-feature
-description: Take a feature from a ClickUp link or plan file to an open pull request, by running plan-feature, implement-step, review-step and finish-step for every step.
+description: Take a feature from a ClickUp link or plan file to one open pull request per step, by running plan-feature, implement-step, review-step and finish-step for every step.
 argument-hint: "[plan-file | clickup-link] [feature or task]"
 disable-model-invocation: true
 ---
@@ -17,29 +17,30 @@ The command skills cannot be invoked with the Skill tool. For each phase, read `
 
 - **Decide, do not ask.** Where a command skill says to ask, confirm or get approval, make the decision yourself, record it and carry on. Ask only about the blocking cases under "Decisions".
 - **One session.** Do not stop for `/clear` between commands, and do not end each one with a final summary. Give a one-line update after each phase instead. Still record everything in the step files, so an interrupted run can resume.
-- **One branch and one pull request.** All steps go on one branch, `feature/<feature>`, instead of a branch per step. A step may start when the earlier ones are finished and committed. They do not have to be in `main`.
-- **Each step has its own base.** Record `base: <commit>` under the step's "Progress" when it starts, from `git rev-parse HEAD`. Measure and review only what changed since then: `step-size.sh <base>`, and `git diff <base>` plus untracked files.
+- **Stacked branches, one pull request per step.** Each step has its own branch, `feature/<feature>-step-<NN>-<explanation>` in kebab-case, such as `feature/spaces-step-01-add-models`. The first starts from `origin/main` and each later one from the previous step's branch. A step may start when the earlier ones are finished and their pull requests are open. They do not have to be in `main`.
+- **Each step has its own base.** When it starts, record `branch: <branch>` and `base: <commit>` under the step's "Progress", with the commit from `git rev-parse HEAD`. Measure and review only what changed since then: `step-size.sh <base>`, and `git diff <base>` plus untracked files.
 - **Commits do not need asking for.** The user approved them by running this command.
-- **The push does not need asking for,** within the limits under "Open the pull request".
+- **The push does not need asking for,** within the limits under "Open the step's pull request".
 
 ## 1. Plan
 
 1. Run `git status`. Uncommitted changes that are not this feature's own unfinished work are a blocking question: never commit, stash or discard them yourself.
-2. If the feature already has step files, skip planning. Show where it stands and resume at the next step, on its existing branch.
+2. If the feature already has step files, skip planning. Show where it stands. If a finished step has a `branch:` line but no `pr:` line, check with `gh pr list --head <branch> --state all` and open its pull request if there is none. Then resume at the next step, on its existing branch if it has one.
 3. Otherwise follow `plan-feature`. Show the split, then go straight on without waiting for approval.
    - If the plan covers several features and none was named, take the first one that is not built yet.
    - Link a ClickUp task only if it clearly is this feature. If in doubt, write `ClickUp: none`.
    - Look for blocking questions in the whole feature now, and ask them together, so the rest can run without the user.
-4. Run `git fetch` and create the branch: `git switch --no-track -c feature/<feature> origin/main`. If the name is taken by other work, add a suffix, such as `feature/<feature>-2`.
 
 ## 2. Build each step
 
 For each step in order:
 
-1. **Implement.** Follow `implement-step`, without creating a branch. Commit as you go, as described under "Commits".
-2. **Review.** Follow `review-step`. Have a fresh subagent do the reading and report findings without changing anything, because it has not seen the reasoning behind the code. Give it the step file, the base commit and the `review-step` skill file. Check each finding yourself before acting on it.
-3. **Fix.** Fix every confirmed "Must fix" finding without asking. Fix a "Consider" finding only if it is small and inside the step. Record the rest as accepted, with the reason. Rerun the checks and the size script, and commit the fixes.
-4. **Finish.** Follow `finish-step`. Its notes file is not committed. Then check that `git status` is clean, and go on to the next step. If a deviation makes a later step wrong, update that step file and list the change in the final summary.
+1. **Branch.** For the first step, run `git fetch`, then `git switch --no-track -c <step branch> origin/main`. For later steps, run `git switch --no-track -c <step branch> <previous step's branch>`. If the name is taken by other work, add a suffix, such as `-2`.
+2. **Implement.** Follow `implement-step`, but not its branch instructions. Commit as you go, as described under "Commits".
+3. **Review.** Follow `review-step`. Have a fresh subagent do the reading and report findings without changing anything, because it has not seen the reasoning behind the code. Give it the step file, the base commit and the `review-step` skill file. Check each finding yourself before acting on it.
+4. **Fix.** Fix every confirmed "Must fix" finding without asking. Fix a "Consider" finding only if it is small and inside the step. Record the rest as accepted, with the reason. Rerun the checks and the size script, and commit the fixes.
+5. **Finish.** Follow `finish-step`. Its notes file is not committed. If a deviation makes a later step wrong, update that step file and list the change in the final summary.
+6. **Open the pull request** as described under "Open the step's pull request", then go on to the next step.
 
 ## Commits
 
@@ -66,26 +67,31 @@ A question is **blocking** only if no safe choice exists:
 - It needs something only the user has, such as a secret, an account or a decision about uncommitted work.
 - A check or a "Must fix" finding still fails after two real attempts.
 
-Before asking, finish any work that does not depend on the answer. Ask all open questions at once, each with a recommended answer. If the run has to end there, record where to resume and give the final summary. Do not push unfinished work unless the user asks.
+Before asking, finish any work that does not depend on the answer. Ask all open questions at once, each with a recommended answer. If the run has to end there, record where to resume and give the final summary, with the pull requests opened so far. Do not push unfinished work unless the user asks.
 
-## 3. Open the pull request
+## Open the step's pull request
 
-Only when every step has a notes file, the checks pass on the whole branch and `git status` is clean:
+Do this for each step, once its notes file exists, the checks pass and `git status` is clean:
 
-1. Run `git fetch`. If `origin/main` has moved and conflicts with the branch, merge it in, resolve the conflicts and rerun the checks. Ask only if a conflict cannot be resolved without dropping someone's work.
-2. Push the branch, as a command of its own: `git push -u origin feature/<feature>`.
-3. Write the pull request body to a `.md` file in the scratchpad, then open one pull request into `main`, also as a command of its own: `gh pr create --base main --head feature/<feature> --title "<title>" --body-file <file>.md`. The body has what changed, step by step, the decisions made, what needs reviewing, how it was tested and what is left open.
+1. Push the step's branch, as a command of its own: `git push -u origin feature/<feature>-step-<NN>-<explanation>`.
+2. Write the pull request body to a `.md` file in the scratchpad, then open the pull request, also as a command of its own: `gh pr create --base <base> --head <step branch> --title "<title>" --body-file <file>.md`.
+   - `<base>` is `main` for the first step and the previous step's branch for the others, so each pull request shows only its own step. If the previous step's pull request is already merged, use `main`.
+   - The body has what changed, the decisions made, what needs reviewing, how it was tested and what is left open. It starts with the step's place in the feature, such as "Step 2 of 4", and a link to the pull request it builds on, if any.
+3. Record the link under the step's "Progress" as `pr: <url>`.
+
+After the last step, run `git fetch`. If `origin/main` now conflicts with the branches, merge it into the lowest branch that is not merged yet, then merge each branch into the next one up. Resolve the conflicts, rerun the checks on each branch and push each with the command above. Ask only if a conflict cannot be resolved without dropping someone's work.
 
 `.claude/hooks/guard_push.py` lets exactly these two commands run without a prompt. Any other form, such as chaining them with `cd` or adding an option, can prompt.
 
-Running this command is the user's permission for this push and this pull request, and nothing else. Never push to `main`, force-push, push another branch or merge the pull request. If a permission prompt appears, leave it to the user. If it is refused, stop and report that the branch is ready locally.
+Running this command is the user's permission for pushing these step branches and opening their pull requests, and nothing else. Never push to `main`, force-push, push another branch or merge a pull request. If a permission prompt appears, leave it to the user. If it is refused, stop and report which branches are ready locally.
 
 ## Final summary
 
-Use the final summary from the shared rules, for the whole feature, with the pull request link as the first line:
+Use the final summary from the shared rules, for the whole feature, with these sections in this order:
 
 - **Changed:** what the feature does now, one bullet per step.
 - **Decisions made for you:** every decision a user might have made differently, one bullet each: what was chosen, why, and what to change to undo it. Put this section right after "Changed". Leave out trivial ones, and write "None" if there were none.
 - **Needs your review:** deviations, accepted findings, changes to the plan, and the parts of the code that most need a human look.
 - **Good to know:** check results, number of commits, total size, ClickUp status, and anything needed to try it, such as a migration or a new `.env` value.
-- **Next:** review and merge the pull request.
+- **Next:** review and merge the pull requests in order, with a merge commit, not a squash. Delete each branch after merging it, so GitHub points the next pull request at `main`.
+- **Pull requests:** one link per step, in step order, with the step's title. This is the very end of the message: write nothing after it, and do not put the links anywhere else in the summary.

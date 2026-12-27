@@ -13,7 +13,7 @@ Each step has its own branch off `main`, created by `/implement-step`.
 
 The user starts each command, each in a new session. Finish the current one, name the next, and stop.
 
-`/e2e-feature` is the exception: it runs the whole cycle in one session, on one branch, and opens one pull request at the end. Its skill file lists which of these rules it changes.
+`/e2e-feature` is the exception: it runs the whole cycle in one session, with each step's branch stacked on the previous one, and opens one pull request per step. Its skill file lists which of these rules it changes.
 
 If this skill is invoked on its own, list the features in `.plans/`, show the status of each step and of the linked ClickUp task, and name the next command to run. Point out a ClickUp status that does not match the steps. Change nothing.
 

@@ -3,6 +3,7 @@ import styles from './App.module.css'
 import { ApiError, getMessage } from './api/client.ts'
 import ErrorMessage from './components/ErrorMessage.tsx'
 import formStyles from './components/form.module.css'
+import LogInScreen from './features/auth/LogInScreen.tsx'
 import HealthStatus from './features/health/HealthStatus.tsx'
 import { getSpaces } from './features/spaces/api.ts'
 import type { Space } from './features/spaces/api.ts'
@@ -47,7 +48,7 @@ function App() {
       </p>
     )
   }
-  if (state.status === 'logged-out') return <p className={styles.status}>You are not logged in.</p>
+  if (state.status === 'logged-out') return <LogInScreen onLoggedIn={reload} />
   if (state.status === 'error') {
     return (
       <main className={styles.status}>

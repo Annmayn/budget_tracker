@@ -15,13 +15,12 @@ type NewSpaceFormProps = {
 
 function NewSpaceForm({ onCreated }: NewSpaceFormProps) {
   const [name, setName] = useState('')
-  const [currency, setCurrency] = useState<Currency | null>(null)
+  const [currency, setCurrency] = useState<Currency>('USD')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (currency === null) return
     setSending(true)
     setError(null)
     try {

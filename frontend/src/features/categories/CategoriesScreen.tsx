@@ -57,6 +57,8 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
   }
 
   function handleSaved(saved: Category) {
+    // Opened again before it was saved: with the old values, saving again would undo it.
+    setForm((current) => (current?.category?.id === saved.id ? { category: saved } : current))
     setState((current) => {
       if (current.status !== 'ready') return current
       const { categories } = current
@@ -73,6 +75,8 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
   if (form !== null) {
     return (
       <CategoryForm
+        // Starts again with the saved values, if they arrive while the form is open.
+        key={JSON.stringify(form.category)}
         spaceId={spaceId}
         category={form.category}
         onSaved={handleSaved}

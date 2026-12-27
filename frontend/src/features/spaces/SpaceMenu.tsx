@@ -18,6 +18,7 @@ type SpaceMenuProps = {
   onSwitch: (space: Space) => void
   onCreated: (space: Space) => void
   onChanged: (space: Space) => void
+  onOpenCategories: () => void
   onClose: () => void
   onLoggedOut: () => void
 }
@@ -31,6 +32,7 @@ function SpaceMenu({
   onSwitch,
   onCreated,
   onChanged,
+  onOpenCategories,
   onClose,
   onLoggedOut,
 }: SpaceMenuProps) {
@@ -127,6 +129,19 @@ function SpaceMenu({
                 sending={sending}
                 onRestore={handleRestore}
               />
+            )}
+            {openSpaceId !== null && (
+              <div className={styles.section}>
+                <button
+                  className={styles.action}
+                  type="button"
+                  disabled={sending}
+                  onClick={onOpenCategories}
+                >
+                  <Icon name="shapes" />
+                  Categories
+                </button>
+              </div>
             )}
             <div className={styles.section}>
               <button

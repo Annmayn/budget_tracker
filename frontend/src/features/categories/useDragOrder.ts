@@ -46,6 +46,11 @@ export function useDragOrder(
     }
   }, [])
 
+  /** A category that was still being saved can arrive during a drag. It goes last. */
+  function withNewIds(order: number[]): number[] {
+    return [...order, ...ids.filter((id) => !order.includes(id))]
+  }
+
   function release() {
     if (press.current !== null) window.clearTimeout(press.current.timer)
     press.current = null
@@ -53,6 +58,7 @@ export function useDragOrder(
   }
 
   function handleDown(event: PointerEvent, id: number) {
+    dropped.current = false
     if (disabled || press.current !== null || event.button !== 0) return
     const { pointerId, clientX: x, clientY: y } = event
     const started: Press = { id, pointerId, x, y, order: null, timer: 0 }
@@ -62,7 +68,6 @@ export function useDragOrder(
       gridRef.current?.setPointerCapture(pointerId)
     }, HOLD_MS)
     press.current = started
-    dropped.current = false
   }
 
   function handleMove(event: PointerEvent) {
@@ -78,7 +83,8 @@ export function useDragOrder(
       return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom
     })
     if (over === -1 || ids[over] === current.id) return
-    const order = moveTo(current.order, current.id, current.order.indexOf(ids[over]))
+    const oldOrder = withNewIds(current.order)
+    const order = moveTo(oldOrder, current.id, oldOrder.indexOf(ids[over]))
     current.order = order
     // The next move measures the tiles, so they have to be in their new places by then.
     flushSync(() => setDrag({ id: current.id, order }))
@@ -90,7 +96,15 @@ export function useDragOrder(
     release()
     if (current.order === null) return
     dropped.current = true
-    if (current.order.some((id, index) => id !== ids[index])) onDrop(current.id, current.order)
+    const order = withNewIds(current.order)
+    if (order.some((id, index) => id !== ids[index])) onDrop(current.id, order)
+  }
+
+  // A mouse that leaves before the hold is over is not captured yet, so its release would
+  // go unnoticed. During a drag it is captured, and this is not called.
+  function handleLeave(event: PointerEvent) {
+    const current = press.current
+    if (event.pointerId === current?.pointerId && current.order === null) release()
   }
 
   function handleCancel(event: PointerEvent) {
@@ -98,13 +112,14 @@ export function useDragOrder(
   }
 
   return {
-    drag,
+    drag: drag && { id: drag.id, order: withNewIds(drag.order) },
     handleDown,
     gridProps: {
       ref: gridRef,
       onPointerMove: handleMove,
       onPointerUp: handleUp,
       onPointerCancel: handleCancel,
+      onPointerLeave: handleLeave,
       // The click that ends a drag must not open the tile. A click from the keyboard has
       // no detail, and always counts.
       onClickCapture: (event: MouseEvent) => {

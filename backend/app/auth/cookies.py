@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import Cookie, Response
 
-from app.auth.service import SESSION_LIFETIME
+from app.auth.constants import SESSION_LIFETIME
 
 SESSION_COOKIE = "session"
 

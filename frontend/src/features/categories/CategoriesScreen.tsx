@@ -17,16 +17,26 @@ const SECTIONS: { type: CategoryType; title: string }[] = [
   { type: 'income', title: 'Income' },
 ]
 
+/** Each list is in the order the users chose. */
+type CategoriesByType = Record<CategoryType, Category[]>
+
 type LoadState =
   | { status: 'loading' }
   | { status: 'error'; message: string }
-  | { status: 'ready'; categories: Category[] }
+  | { status: 'ready'; categories: CategoriesByType }
 
 /** The form is open, for this category or for a new one. */
 type OpenForm = { category: Category | null }
 
 /** The move of this category could not be saved. */
 type OrderError = { categoryId: number; message: string }
+
+function groupByType(categories: Category[]): CategoriesByType {
+  return {
+    expense: categories.filter((category) => category.type === 'expense'),
+    income: categories.filter((category) => category.type === 'income'),
+  }
+}
 
 type CategoriesScreenProps = {
   spaceId: number
@@ -47,7 +57,7 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
     let ignore = false
     getCategories(spaceId).then(
       (categories) => {
-        if (!ignore) setState({ status: 'ready', categories })
+        if (!ignore) setState({ status: 'ready', categories: groupByType(categories) })
       },
       (reason: unknown) => {
         if (!ignore) setState({ status: 'error', message: getMessage(reason) })
@@ -65,27 +75,27 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
 
   function getIds(type: CategoryType): number[] {
     if (state.status !== 'ready') return []
-    return state.categories.filter((category) => category.type === type).map(({ id }) => id)
+    return state.categories[type].map((category) => category.id)
   }
 
-  function applyOrder(ids: number[]) {
-    setState((current) =>
-      current.status === 'ready'
-        ? { status: 'ready', categories: sortByIds(current.categories, ids) }
-        : current,
-    )
+  function changeList(type: CategoryType, change: (list: Category[]) => Category[]) {
+    setState((current) => {
+      if (current.status !== 'ready') return current
+      const { categories } = current
+      return { status: 'ready', categories: { ...categories, [type]: change(categories[type]) } }
+    })
   }
 
   /** Shows the new order at once, and the old one again if it cannot be saved. */
   async function saveOrder(type: CategoryType, movedId: number, ids: number[]) {
     const oldIds = getIds(type)
-    applyOrder(ids)
+    changeList(type, (list) => sortByIds(list, ids))
     setSavingOrder(true)
     setOrderError(null)
     try {
       await reorderCategories(spaceId, type, ids)
     } catch (reason) {
-      applyOrder(oldIds)
+      changeList(type, (list) => sortByIds(list, oldIds))
       setOrderError({ categoryId: movedId, message: getMessage(reason) })
     }
     setSavingOrder(false)
@@ -99,17 +109,11 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
   function handleSaved(saved: Category) {
     // Opened again before it was saved: with the old values, saving again would undo it.
     setForm((current) => (current?.category?.id === saved.id ? { category: saved } : current))
-    setState((current) => {
-      if (current.status !== 'ready') return current
-      const { categories } = current
-      const isNew = categories.every((category) => category.id !== saved.id)
-      return {
-        status: 'ready',
-        categories: isNew
-          ? [...categories, saved]
-          : categories.map((category) => (category.id === saved.id ? saved : category)),
-      }
-    })
+    changeList(saved.type, (list) =>
+      list.some((category) => category.id === saved.id)
+        ? list.map((category) => (category.id === saved.id ? saved : category))
+        : [...list, saved],
+    )
   }
 
   if (form !== null) {
@@ -144,6 +148,9 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
     )
   }
 
+  const isEmpty =
+    state.status === 'ready' && SECTIONS.every(({ type }) => state.categories[type].length === 0)
+
   return (
     <>
       <ScreenHeader title="Categories" onBack={onBack} />
@@ -161,15 +168,13 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
             </button>
           </div>
         )}
-        {state.status === 'ready' && state.categories.length === 0 && (
-          <p className={styles.note}>This space has no categories yet.</p>
-        )}
-        {state.status === 'ready' && state.categories.length > 0 && (
+        {isEmpty && <p className={styles.note}>This space has no categories yet.</p>}
+        {state.status === 'ready' && !isEmpty && (
           <p className={styles.hint}>Hold and drag to change the order.</p>
         )}
         {state.status === 'ready' &&
           SECTIONS.map(({ type, title }) => {
-            const categories = state.categories.filter((category) => category.type === type)
+            const categories = state.categories[type]
             if (categories.length === 0) return null
             return (
               <section key={type}>

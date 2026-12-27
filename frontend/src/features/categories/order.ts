@@ -6,8 +6,12 @@ export function moveTo(ids: number[], id: number, index: number): number[] {
   return moved
 }
 
-/** The categories with these ids first, in this order. */
+/**
+ * The categories in the order of these ids. One without an id here, such as one added
+ * while the order was being saved, goes last.
+ */
 export function sortByIds(categories: Category[], ids: number[]): Category[] {
-  const sorted = ids.flatMap((id) => categories.filter((category) => category.id === id))
-  return [...sorted, ...categories.filter((category) => !ids.includes(category.id))]
+  const places = new Map(ids.map((id, index) => [id, index]))
+  const getPlace = ({ id }: Category) => places.get(id) ?? ids.length
+  return [...categories].sort((a, b) => getPlace(a) - getPlace(b))
 }

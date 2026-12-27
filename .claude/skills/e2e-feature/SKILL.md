@@ -60,8 +60,10 @@ Record where to resume, then give the final summary. Do not push unfinished work
 Only when every step has a notes file, the checks pass on the whole branch and `git status` is clean:
 
 1. Run `git fetch`. If `origin/main` has moved and conflicts with the branch, stop and ask.
-2. Push the branch: `git push -u origin feature/<feature>`.
-3. Open one pull request into `main` with `gh pr create`. The body has what changed, step by step, what needs reviewing, how it was tested and what is left open.
+2. Push the branch, as a command of its own: `git push -u origin feature/<feature>`.
+3. Write the pull request body to a `.md` file in the scratchpad, then open one pull request into `main`, also as a command of its own: `gh pr create --base main --head feature/<feature> --title "<title>" --body-file <file>.md`. The body has what changed, step by step, what needs reviewing, how it was tested and what is left open.
+
+`.claude/hooks/guard_push.py` lets exactly these two commands run without a prompt. Any other form, such as chaining them with `cd` or adding an option, makes it ask.
 
 Running this command is the user's permission for this push and this pull request, and nothing else. Never push to `main`, force-push, push another branch or merge the pull request. If a permission prompt appears, leave it to the user. If it is refused, stop and report that the branch is ready locally.
 

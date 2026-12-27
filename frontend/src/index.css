@@ -13,6 +13,17 @@
   --color-error: #8e1713;
   --color-error-soft: #fce4e2;
 
+  --category-orange: #d9700f;
+  --category-amber: #b08200;
+  --category-teal: #12908c;
+  --category-blue: #2f7fd1;
+  --category-indigo: #5b5bd6;
+  --category-purple: #8e4ec6;
+  --category-pink: #d6409f;
+  --category-brown: #8a5a3c;
+  --category-slate: #5f7285;
+  --category-ink: #2a1233;
+
   --space-1: 6px;
   --space-2: 12px;
   --space-inset: 14px;

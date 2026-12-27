@@ -9,16 +9,15 @@ import type { Category, CategoryType } from './api.ts'
 import screenStyles from './CategoriesScreen.module.css'
 import styles from './CategoryForm.module.css'
 import CategoryIcon from './CategoryIcon.tsx'
+import ColorPicker from './ColorPicker.tsx'
+import { getColorValue } from './colors.ts'
+import IconPicker from './IconPicker.tsx'
 import ScreenHeader from './ScreenHeader.tsx'
 
 const TYPES: { type: CategoryType; label: string }[] = [
   { type: 'expense', label: 'Expense' },
   { type: 'income', label: 'Income' },
 ]
-
-// What every new category gets, until it can be chosen.
-const ICON = 'utensils'
-const COLOR = 'orange'
 
 type CategoryFormProps = {
   spaceId: number
@@ -31,6 +30,8 @@ function CategoryForm({ spaceId, onSaved, onBack }: CategoryFormProps) {
   const formRef = useRef<HTMLFormElement>(null)
   const [name, setName] = useState('')
   const [type, setType] = useState<CategoryType>('expense')
+  const [icon, setIcon] = useState('utensils')
+  const [color, setColor] = useState('orange')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -39,7 +40,7 @@ function CategoryForm({ spaceId, onSaved, onBack }: CategoryFormProps) {
     setSending(true)
     setError(null)
     try {
-      onSaved(await createCategory(spaceId, { name, icon: ICON, color: COLOR, type }))
+      onSaved(await createCategory(spaceId, { name, icon, color, type }))
       // Already left while it was being saved: do not close what is open now.
       if (formRef.current !== null) onBack()
     } catch (reason) {
@@ -55,8 +56,8 @@ function CategoryForm({ spaceId, onSaved, onBack }: CategoryFormProps) {
         <form className={styles.column} ref={formRef} onSubmit={handleSubmit}>
           <div className={styles.fields}>
             <div className={styles.top}>
-              <span className={styles.preview}>
-                <CategoryIcon name={ICON} size={44} />
+              <span className={styles.preview} style={{ borderColor: getColorValue(color) }}>
+                <CategoryIcon name={icon} size={44} />
               </span>
               <div className={styles.name}>
                 <TextField
@@ -84,6 +85,8 @@ function CategoryForm({ spaceId, onSaved, onBack }: CategoryFormProps) {
                 ))}
               </div>
             </fieldset>
+            <IconPicker value={icon} onChange={setIcon} />
+            <ColorPicker value={color} onChange={setColor} />
           </div>
           <div className={screenStyles.footer}>
             {error !== null && <ErrorMessage message={error} />}

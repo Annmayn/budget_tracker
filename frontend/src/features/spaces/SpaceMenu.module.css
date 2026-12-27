@@ -101,3 +101,14 @@
   font-size: var(--text-row);
   font-weight: 600;
 }
+
+/* Stays in view when a long list makes the sheet scroll. */
+.error {
+  position: sticky;
+  bottom: var(--space-2);
+}
+
+.sheet button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

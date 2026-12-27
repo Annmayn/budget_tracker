@@ -68,7 +68,6 @@ function SpaceMenu({ spaces, openSpaceId, onSwitch, onClose, onLoggedOut }: Spac
             <Icon name="close" size={24} />
           </button>
         </div>
-        {error !== null && <ErrorMessage message={error} />}
         <ul className={styles.list}>
           {activeSpaces.map((space) => (
             <li key={space.id}>
@@ -98,6 +97,11 @@ function SpaceMenu({ spaces, openSpaceId, onSwitch, onClose, onLoggedOut }: Spac
             Log out
           </button>
         </div>
+        {error !== null && (
+          <div className={styles.error}>
+            <ErrorMessage message={error} />
+          </div>
+        )}
       </div>
     </dialog>
   )

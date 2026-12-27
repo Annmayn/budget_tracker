@@ -33,3 +33,4 @@ The local plan, if present, is `.plans/PLAN.md` (not committed). Follow its rule
 
 - Commit subjects are short and imperative: `add category picker`.
 - One logical change per commit. Lint and tests pass before committing.
+- Never run `git push` without asking the developer first and getting a yes to that question. This applies every time, whatever the request said: "commit and push" is permission to commit, not to push. Name the branch and remote when asking. A yes covers that one push only. The same goes for anything that pushes for you, such as `gh pr create`.

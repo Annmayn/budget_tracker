@@ -23,5 +23,12 @@ dist-ssr
 *.sln
 *.sw?
 
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+
 # Plans
 .plans/

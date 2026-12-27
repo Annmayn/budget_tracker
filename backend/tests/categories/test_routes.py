@@ -5,6 +5,7 @@ from sqlmodel import Session, delete
 from app.auth.models import User
 from app.auth.service import start_session
 from app.categories.models import Category
+from app.categories.service import list_categories
 from app.spaces.models import Space
 from app.spaces.service import create_space
 
@@ -79,6 +80,22 @@ def test_added_category_goes_last_in_its_type_and_only_in_that_space(
     assert get_names(client, space, "expense")[-2:] == ["Gifts", "Coffee"]
     assert get_names(client, space, "income")[-1] == "Other"
     assert "Coffee" not in get_names(client, travel, "expense")
+
+
+def test_position_decides_the_order_and_a_new_category_gets_the_next_one(
+    client: TestClient, session: Session, user: User, space: Space
+) -> None:
+    # A higher position in another space must not count.
+    travel = create_space(session, user.id, "Travel", "NPR")
+    list_categories(session, travel.id)[0].position = 50
+    list_categories(session, space.id)[0].position = 20
+    session.flush()
+
+    response = client.post(url(space), json=COFFEE)
+
+    assert session.get_one(Category, response.json()["id"]).position == 21
+    names = get_names(client, space, "expense")
+    assert (names[0], names[-2:]) == ("Transport", ["Food", "Coffee"])
 
 
 def test_space_without_categories_can_get_its_first(

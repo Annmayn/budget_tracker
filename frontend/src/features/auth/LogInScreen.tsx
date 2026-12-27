@@ -59,7 +59,12 @@ function LogInScreen({ onLoggedIn, onSignUpInstead }: LogInScreenProps) {
       </form>
       <p className={styles.otherScreen}>
         New here?{' '}
-        <button className={styles.link} type="button" onClick={onSignUpInstead}>
+        <button
+          className={styles.link}
+          type="button"
+          disabled={sending}
+          onClick={onSignUpInstead}
+        >
           Create an account
         </button>
       </p>

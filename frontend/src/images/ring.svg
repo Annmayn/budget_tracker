@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="152" height="152" viewBox="0 0 152 152">
+  <!-- An image cannot read the CSS variables, so the colours are repeated here. -->
+  <g fill="none" stroke-width="26">
+    <circle cx="76" cy="76" r="62" stroke="#2a1233" stroke-dasharray="172 217.6" transform="rotate(20 76 76)" />
+    <circle cx="76" cy="76" r="62" stroke="#6a4580" stroke-dasharray="110 279.6" transform="rotate(182 76 76)" />
+    <circle cx="76" cy="76" r="62" stroke="#e0e4fd" stroke-dasharray="93 296.6" transform="rotate(287 76 76)" />
+  </g>
+</svg>

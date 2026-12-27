@@ -33,6 +33,12 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
     setSpaces((current) => [...current, space])
   }
 
+  function handleChanged(changed: Space) {
+    setSpaces((current) => current.map((space) => (space.id === changed.id ? changed : space)))
+    // Restoring a space while none is open opens it.
+    if (openSpace === undefined && changed.archived_at === null) switchTo(changed)
+  }
+
   return (
     <>
       <header className={styles.header}>
@@ -62,6 +68,7 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
           openSpaceId={openId}
           onSwitch={switchTo}
           onCreated={handleCreated}
+          onChanged={handleChanged}
           onClose={() => setMenuOpen(false)}
           onLoggedOut={onLoggedOut}
         />

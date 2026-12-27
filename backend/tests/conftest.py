@@ -19,7 +19,8 @@ def recreate_test_database() -> URL:
     engine = create_engine(url, isolation_level="AUTOCOMMIT")
     name = engine.dialect.identifier_preparer.quote(test_url.database)
     with engine.connect() as connection:
-        connection.execute(text(f"DROP DATABASE IF EXISTS {name}"))
+        # FORCE closes connections left open by a database tool, which block the drop.
+        connection.execute(text(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)"))
         connection.execute(text(f"CREATE DATABASE {name}"))
     engine.dispose()
     return test_url

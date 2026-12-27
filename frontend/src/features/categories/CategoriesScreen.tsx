@@ -20,6 +20,9 @@ type LoadState =
   | { status: 'error'; message: string }
   | { status: 'ready'; categories: Category[] }
 
+/** The form is open, for this category or for a new one. */
+type OpenForm = { category: Category | null }
+
 type CategoriesScreenProps = {
   spaceId: number
   onBack: () => void
@@ -29,9 +32,9 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   // Counts the tries, so that "Try again" loads once more.
   const [attempt, setAttempt] = useState(1)
-  const [adding, setAdding] = useState(false)
-  // The button that opened the form takes the focus again after coming back.
-  const [cameBack, setCameBack] = useState(false)
+  const [form, setForm] = useState<OpenForm | null>(null)
+  // The form that was open last. The button that opened it takes the focus again.
+  const [closedForm, setClosedForm] = useState<OpenForm | null>(null)
 
   useEffect(() => {
     let ignore = false
@@ -53,22 +56,29 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
     setAttempt(attempt + 1)
   }
 
-  function handleSaved(category: Category) {
-    setState((current) =>
-      current.status === 'ready'
-        ? { status: 'ready', categories: [...current.categories, category] }
-        : current,
-    )
+  function handleSaved(saved: Category) {
+    setState((current) => {
+      if (current.status !== 'ready') return current
+      const { categories } = current
+      const isNew = categories.every((category) => category.id !== saved.id)
+      return {
+        status: 'ready',
+        categories: isNew
+          ? [...categories, saved]
+          : categories.map((category) => (category.id === saved.id ? saved : category)),
+      }
+    })
   }
 
-  if (adding) {
+  if (form !== null) {
     return (
       <CategoryForm
         spaceId={spaceId}
+        category={form.category}
         onSaved={handleSaved}
         onBack={() => {
-          setAdding(false)
-          setCameBack(true)
+          setForm(null)
+          setClosedForm(form)
         }}
       />
     )
@@ -103,11 +113,19 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
                 <h2 className={styles.sectionTitle}>{title}</h2>
                 <ul className={styles.grid}>
                   {categories.map((category) => (
-                    <li className={styles.tile} key={category.id}>
-                      <span className={styles.circle}>
-                        <CategoryIcon name={category.icon} />
-                      </span>
-                      <span className={styles.name}>{category.name}</span>
+                    <li key={category.id}>
+                      <button
+                        className={styles.tile}
+                        type="button"
+                        aria-label={`Edit ${category.name}`}
+                        autoFocus={closedForm?.category?.id === category.id}
+                        onClick={() => setForm({ category })}
+                      >
+                        <span className={styles.circle}>
+                          <CategoryIcon name={category.icon} />
+                        </span>
+                        <span className={styles.name}>{category.name}</span>
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -120,8 +138,8 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
           <button
             className={styles.add}
             type="button"
-            autoFocus={cameBack}
-            onClick={() => setAdding(true)}
+            autoFocus={closedForm !== null && closedForm.category === null}
+            onClick={() => setForm({ category: null })}
           >
             <Icon name="plus" />
             New category

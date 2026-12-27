@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import Icon from '../../components/Icon.tsx'
 import styles from './CategoriesScreen.module.css'
 
@@ -8,8 +8,9 @@ type ScreenHeaderProps = {
 }
 
 function ScreenHeader({ title, onBack }: ScreenHeaderProps) {
-  // The page keeps its scroll position when one screen replaces another.
-  useEffect(() => {
+  // The page keeps its scroll position when one screen replaces another. A layout effect,
+  // so that a control further down can still take the focus and scroll into view.
+  useLayoutEffect(() => {
     window.scrollTo(0, 0)
   }, [])
 

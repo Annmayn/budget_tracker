@@ -30,3 +30,15 @@ uv run uvicorn app.main:app --reload
 ```
 
 The API docs are at <http://127.0.0.1:8000/docs>.
+
+### Frontend
+
+With the database and backend running, in another terminal from the repo root:
+
+```sh
+cd frontend
+npm install
+npm run dev
+```
+
+Open the URL it prints. The page should show `API: ok` and `Database: ok`. Otherwise it shows an error, such as `Database unavailable` when Postgres is not running.

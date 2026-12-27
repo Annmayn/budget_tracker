@@ -133,16 +133,9 @@
 }
 
 .archive {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
+  composes: action;
   min-height: 48px;
   padding: 0;
-  border: 0;
-  background: transparent;
-  font-size: var(--text-row);
-  font-weight: 600;
 }
 
 .optionsText {

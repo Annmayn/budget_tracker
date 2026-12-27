@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { getMessage } from '../../api/client.ts'
 import ErrorMessage from '../../components/ErrorMessage.tsx'
 import Icon from '../../components/Icon.tsx'
 import { logOut } from '../auth/api.ts'
@@ -13,6 +12,9 @@ import styles from './SpaceMenu.module.css'
 type SpaceMenuProps = {
   spaces: Space[]
   openSpaceId: number | null
+  sending: boolean
+  error: string | null
+  send: (request: () => Promise<void>) => void
   onSwitch: (space: Space) => void
   onCreated: (space: Space) => void
   onChanged: (space: Space) => void
@@ -23,6 +25,9 @@ type SpaceMenuProps = {
 function SpaceMenu({
   spaces,
   openSpaceId,
+  sending,
+  error,
+  send,
   onSwitch,
   onCreated,
   onChanged,
@@ -32,8 +37,6 @@ function SpaceMenu({
   const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [creating, setCreating] = useState(false)
-  const [sending, setSending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const activeSpaces = spaces.filter((space) => space.archived_at === null)
   const archivedSpaces = spaces.filter((space) => space.archived_at !== null)
 
@@ -58,23 +61,12 @@ function SpaceMenu({
     if (dialogRef.current !== null) handleSwitch(space)
   }
 
-  async function send(request: () => Promise<void>) {
-    setSending(true)
-    setError(null)
-    try {
-      await request()
-    } catch (reason) {
-      setError(getMessage(reason))
-    }
-    setSending(false)
-  }
-
   function handleArchive(space: Space, archived: boolean) {
-    return send(async () => onChanged(await setSpaceArchived(space.id, archived)))
+    send(async () => onChanged(await setSpaceArchived(space.id, archived)))
   }
 
   function handleLogOut() {
-    return send(async () => {
+    send(async () => {
       await logOut()
       onLoggedOut()
     })

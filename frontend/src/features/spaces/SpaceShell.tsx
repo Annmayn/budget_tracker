@@ -25,6 +25,8 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
   const [openId, setOpenId] = useState(() => pickSpaceId(initialSpaces))
   const [menuOpen, setMenuOpen] = useState(false)
   const [categoriesOpen, setCategoriesOpen] = useState(false)
+  // The button that led away takes the focus again after coming back.
+  const [cameBack, setCameBack] = useState(false)
   // Kept here, so they outlast the menu: closing it does not stop a request.
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -62,7 +64,15 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
   }
 
   if (categoriesOpen && openSpace !== undefined) {
-    return <CategoriesScreen spaceId={openSpace.id} onBack={() => setCategoriesOpen(false)} />
+    return (
+      <CategoriesScreen
+        spaceId={openSpace.id}
+        onBack={() => {
+          setCategoriesOpen(false)
+          setCameBack(true)
+        }}
+      />
+    )
   }
 
   return (
@@ -72,6 +82,7 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
           className={styles.spaceButton}
           type="button"
           aria-haspopup="dialog"
+          autoFocus={cameBack}
           onClick={() => setMenuOpen(true)}
         >
           <span className={styles.spaceName}>{openSpace?.name ?? 'Your spaces'}</span>

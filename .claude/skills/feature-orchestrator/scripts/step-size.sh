@@ -2,6 +2,9 @@
 # Measures everything changed since the branch left main, committed or not,
 # against the step limits. Untracked files are included because `git diff`
 # leaves them out.
+#
+# Usage: step-size.sh [base]   Measures from <base> instead of main, for a branch
+# that holds several steps.
 set -euo pipefail
 
 MAX_FILES=10
@@ -9,7 +12,7 @@ MAX_LINES=300
 
 cd "$(git rev-parse --show-toplevel)"
 
-base="$(git merge-base main HEAD)"
+base="$(git merge-base "${1:-main}" HEAD)"
 
 exclude=(':(exclude,glob)**/uv.lock' ':(exclude,glob)**/package-lock.json')
 

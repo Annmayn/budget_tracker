@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import ErrorMessage from '../../components/ErrorMessage.tsx'
 import Icon from '../../components/Icon.tsx'
 import { logOut } from '../auth/api.ts'
-import { setSpaceArchived } from './api.ts'
+import { archiveSpace, restoreSpace } from './api.ts'
 import type { Space } from './api.ts'
 import ArchivedSpaces from './ArchivedSpaces.tsx'
 import NewSpaceForm from './NewSpaceForm.tsx'
@@ -61,8 +61,12 @@ function SpaceMenu({
     if (dialogRef.current !== null) handleSwitch(space)
   }
 
-  function handleArchive(space: Space, archived: boolean) {
-    send(async () => onChanged(await setSpaceArchived(space.id, archived)))
+  function handleArchive(space: Space) {
+    send(async () => onChanged(await archiveSpace(space.id)))
+  }
+
+  function handleRestore(space: Space) {
+    send(async () => onChanged(await restoreSpace(space.id)))
   }
 
   function handleLogOut() {
@@ -104,7 +108,7 @@ function SpaceMenu({
                   isOpen={space.id === openSpaceId}
                   sending={sending}
                   onSwitch={() => handleSwitch(space)}
-                  onArchive={() => handleArchive(space, true)}
+                  onArchive={() => handleArchive(space)}
                 />
               ))}
             </ul>
@@ -121,7 +125,7 @@ function SpaceMenu({
               <ArchivedSpaces
                 spaces={archivedSpaces}
                 sending={sending}
-                onRestore={(space) => handleArchive(space, false)}
+                onRestore={handleRestore}
               />
             )}
             <div className={styles.section}>

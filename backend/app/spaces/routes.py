@@ -4,7 +4,7 @@ from app.auth.dependencies import CurrentUser
 from app.db import SessionDep
 from app.spaces import service
 from app.spaces.dependencies import CurrentSpace
-from app.spaces.schemas import SpaceCreate, SpaceRead, SpaceUpdate
+from app.spaces.schemas import SpaceCreate, SpaceRead
 
 router = APIRouter()
 
@@ -26,10 +26,15 @@ def create_space(
     return SpaceRead.model_validate(space, from_attributes=True)
 
 
-@router.patch("/spaces/{space_id}")
-def set_space_archived(
-    data: SpaceUpdate, space: CurrentSpace, session: SessionDep
-) -> SpaceRead:
-    service.set_archived(session, space, data.archived)
+@router.post("/spaces/{space_id}/archive")
+def archive_space(space: CurrentSpace, session: SessionDep) -> SpaceRead:
+    service.archive_space(session, space)
+    session.commit()
+    return SpaceRead.model_validate(space, from_attributes=True)
+
+
+@router.post("/spaces/{space_id}/restore")
+def restore_space(space: CurrentSpace, session: SessionDep) -> SpaceRead:
+    service.restore_space(session, space)
     session.commit()
     return SpaceRead.model_validate(space, from_attributes=True)

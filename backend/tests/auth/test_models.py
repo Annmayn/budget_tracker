@@ -8,8 +8,8 @@ from app.auth.models import User, UserSession
 from app.db import utc_now
 
 
-def add_user(session: Session, email: str = "asha@example.com") -> User:
-    user = User(name="Asha", email=email, password_hash="hash")
+def add_user(session: Session) -> User:
+    user = User(name="Asha", email="asha@example.com", password_hash="hash")
     session.add(user)
     session.flush()
     return user

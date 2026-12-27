@@ -58,7 +58,15 @@ def session(engine: Engine) -> Iterator[Session]:
 
 @pytest.fixture
 def client(session: Session) -> Iterator[TestClient]:
-    app.dependency_overrides[get_session] = lambda: session
+    # As in the app, each request gets a session of its own, so a test cannot see
+    # changes that a route forgot to commit.
+    def request_session() -> Iterator[Session]:
+        with Session(
+            session.connection(), join_transaction_mode="create_savepoint"
+        ) as own_session:
+            yield own_session
+
+    app.dependency_overrides[get_session] = request_session
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()

@@ -5,6 +5,7 @@ from sqlmodel import SQLModel, create_engine
 
 # Autogenerate only sees tables whose models are imported here.
 import app.auth.models
+import app.categories.models
 import app.spaces.models  # noqa: F401
 from app.config import settings
 

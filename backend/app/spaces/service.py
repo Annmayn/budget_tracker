@@ -2,6 +2,7 @@ from collections.abc import Sequence
 
 from sqlmodel import Session, select
 
+from app.categories.service import add_default_categories
 from app.db import utc_now
 from app.spaces.models import Space, SpaceMember
 from app.spaces.schemas import Currency
@@ -16,6 +17,7 @@ def create_space(
     # The owner is a member too, so space_members alone says who can see a space.
     session.add(SpaceMember(space_id=space.id, user_id=owner_id))
     session.flush()
+    add_default_categories(session, space.id)
     return space
 
 

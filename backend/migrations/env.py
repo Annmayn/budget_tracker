@@ -3,6 +3,8 @@ from logging.config import fileConfig
 from alembic import context
 from sqlmodel import SQLModel, create_engine
 
+# Autogenerate only sees tables whose models are imported here.
+import app.auth.models  # noqa: F401
 from app.config import settings
 
 config = context.config

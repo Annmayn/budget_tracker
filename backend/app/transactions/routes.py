@@ -8,7 +8,12 @@ from app.auth.dependencies import CurrentUser
 from app.db import SessionDep
 from app.spaces.dependencies import CurrentSpace
 from app.transactions import service
-from app.transactions.schemas import TransactionCreate, TransactionRead
+from app.transactions.schemas import (
+    DatabaseId,
+    TransactionCreate,
+    TransactionRead,
+    TransactionUpdate,
+)
 
 
 def parse_month(value: str) -> date:
@@ -41,3 +46,23 @@ def create_transaction(
     transaction = service.create_transaction(session, space, user.id, data)
     session.commit()
     return TransactionRead.model_validate(transaction, from_attributes=True)
+
+
+@router.put("/{transaction_id}")
+def update_transaction(
+    transaction_id: DatabaseId,
+    data: TransactionUpdate,
+    space: CurrentSpace,
+    session: SessionDep,
+) -> TransactionRead:
+    transaction = service.update_transaction(session, space.id, transaction_id, data)
+    session.commit()
+    return TransactionRead.model_validate(transaction, from_attributes=True)
+
+
+@router.delete("/{transaction_id}", status_code=204)
+def delete_transaction(
+    transaction_id: DatabaseId, space: CurrentSpace, session: SessionDep
+) -> None:
+    service.delete_transaction(session, space.id, transaction_id)
+    session.commit()

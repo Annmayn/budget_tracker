@@ -202,3 +202,121 @@ def test_transactions_need_a_logged_in_user(
     created = client.post(url(space), json=lunch(session, space))
 
     assert listed.status_code == created.status_code == 401
+
+
+def add_lunch(
+    client: TestClient, session: Session, space: Space, **changes: object
+) -> dict[str, object]:
+    response = client.post(url(space), json=lunch(session, space, **changes))
+    assert response.status_code == 201
+    return response.json()
+
+
+def test_edit_changes_every_field_and_can_move_to_another_month(
+    client: TestClient, session: Session, space: Space
+) -> None:
+    created = add_lunch(client, session, space)
+    other = add_lunch(client, session, space)
+    changes = {
+        # An income category: the edit can correct the type too.
+        "category_id": list_categories(session, space.id)[-1].id,
+        "amount": "99.99",
+        "date": "2026-11-30",
+        "note": "Refund",
+    }
+
+    response = client.put(f"{url(space)}/{created['id']}", json=changes)
+
+    assert response.status_code == 200
+    assert response.json() == created | changes
+    assert get_month(client, space, "2026-11") == [response.json()]
+    assert get_month(client, space, "2026-12") == [other]
+
+
+def test_edit_without_a_note_clears_it(
+    client: TestClient, session: Session, space: Space
+) -> None:
+    created = add_lunch(client, session, space)
+    body = lunch(session, space)
+    del body["note"]
+
+    response = client.put(f"{url(space)}/{created['id']}", json=body)
+
+    assert response.json() == created | {"note": None}
+
+
+def test_invalid_edit_is_refused(
+    client: TestClient, session: Session, user: User
+) -> None:
+    seoul = create_space(session, user.id, "Seoul", "KRW")
+    travel = create_space(session, user.id, "Travel", "KRW")
+    created = add_lunch(client, session, seoul, amount="1000")
+    foreign_category = list_categories(session, travel.id)[0].id
+
+    for changes, status_code in (
+        ({"amount": "0"}, 422),
+        ({"amount": "1000.50"}, 422),
+        ({"date": "2026-02-30"}, 422),
+        ({"category_id": foreign_category}, 404),
+    ):
+        body = lunch(session, seoul, amount="2000") | changes
+        response = client.put(f"{url(seoul)}/{created['id']}", json=body)
+
+        assert response.status_code == status_code
+    assert get_month(client, seoul, "2026-12") == [created]
+
+
+def test_deleted_transaction_is_gone(
+    client: TestClient, session: Session, space: Space
+) -> None:
+    created = add_lunch(client, session, space)
+    other = add_lunch(client, session, space)
+
+    response = client.delete(f"{url(space)}/{created['id']}")
+
+    assert response.status_code == 204
+    assert get_month(client, space, "2026-12") == [other]
+    again = client.delete(f"{url(space)}/{created['id']}")
+    assert again.status_code == 404
+    assert again.json() == {"detail": "Transaction not found"}
+
+
+def test_transaction_of_another_space_cannot_be_edited_or_deleted(
+    client: TestClient, session: Session, user: User, space: Space
+) -> None:
+    travel = create_space(session, user.id, "Travel", "NPR")
+    created = add_lunch(client, session, travel)
+    path = f"{url(space)}/{created['id']}"
+
+    edit = client.put(path, json=lunch(session, space, amount="1"))
+    delete = client.delete(path)
+
+    assert edit.status_code == delete.status_code == 404
+    assert edit.json() == delete.json() == {"detail": "Transaction not found"}
+    assert get_month(client, travel, "2026-12") == [created]
+
+
+def test_transaction_id_too_large_for_the_database_is_invalid(
+    client: TestClient, space: Space
+) -> None:
+    assert client.delete(f"{url(space)}/{2**31}").status_code == 422
+
+
+def test_only_logged_in_members_can_edit_or_delete(
+    client: TestClient, session: Session, other_space: Space
+) -> None:
+    # Added by its owner, who is then replaced by the user who is not a member.
+    own_token = client.cookies["session"]
+    client.cookies.set("session", start_session(session, other_space.owner_id))
+    created = add_lunch(client, session, other_space)
+    path = f"{url(other_space)}/{created['id']}"
+    body = lunch(session, other_space, amount="1")
+
+    client.cookies.set("session", own_token)
+    assert client.put(path, json=body).json() == {"detail": "Space not found"}
+    assert client.delete(path).status_code == 404
+    client.cookies.clear()
+    assert client.put(path, json=body).status_code == 401
+    assert client.delete(path).status_code == 401
+
+    assert str(session.get_one(Transaction, created["id"]).amount) == "10.50"

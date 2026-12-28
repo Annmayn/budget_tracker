@@ -7,9 +7,12 @@ from sqlmodel import Session, col, select
 
 from app.categories.service import get_category
 from app.spaces.models import Space
-from app.transactions.exceptions import FractionNotAllowedError
+from app.transactions.exceptions import (
+    FractionNotAllowedError,
+    TransactionNotFoundError,
+)
 from app.transactions.models import Transaction
-from app.transactions.schemas import TransactionCreate
+from app.transactions.schemas import TransactionCreate, TransactionUpdate
 
 
 def check_decimals(amount: Decimal, currency: str) -> None:
@@ -51,3 +54,35 @@ def create_transaction(
     session.add(transaction)
     session.flush()
     return transaction
+
+
+def get_transaction(
+    session: Session, space_id: int, transaction_id: int
+) -> Transaction:
+    transaction = session.exec(
+        select(Transaction).where(
+            Transaction.id == transaction_id, Transaction.space_id == space_id
+        )
+    ).one_or_none()
+    if transaction is None:
+        raise TransactionNotFoundError
+    return transaction
+
+
+def update_transaction(
+    session: Session, space_id: int, transaction_id: int, data: TransactionUpdate
+) -> Transaction:
+    transaction = get_transaction(session, space_id, transaction_id)
+    check_decimals(data.amount, transaction.currency)
+    transaction.category_id = get_category(session, space_id, data.category_id).id
+    transaction.amount = data.amount
+    transaction.date = data.date
+    transaction.note = data.note or None
+    session.add(transaction)
+    session.flush()
+    return transaction
+
+
+def delete_transaction(session: Session, space_id: int, transaction_id: int) -> None:
+    session.delete(get_transaction(session, space_id, transaction_id))
+    session.flush()

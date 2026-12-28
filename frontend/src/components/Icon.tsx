@@ -5,8 +5,10 @@ import check from '../images/icons/check.svg'
 import chevronDown from '../images/icons/chevron-down.svg'
 import close from '../images/icons/close.svg'
 import logOut from '../images/icons/log-out.svg'
+import minusThick from '../images/icons/minus-thick.svg'
 import more from '../images/icons/more.svg'
 import plus from '../images/icons/plus.svg'
+import plusThick from '../images/icons/plus-thick.svg'
 import restore from '../images/icons/restore.svg'
 import shapes from '../images/icons/shapes.svg'
 import styles from './Icon.module.css'
@@ -20,8 +22,10 @@ const ICONS = {
   'chevron-down': chevronDown,
   close,
   'log-out': logOut,
+  'minus-thick': minusThick,
   more,
   plus,
+  'plus-thick': plusThick,
   restore,
   shapes,
 }

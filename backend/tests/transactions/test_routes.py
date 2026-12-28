@@ -142,7 +142,7 @@ def test_invalid_transaction_is_refused(
     assert session.exec(select(Transaction)).all() == []
 
 
-def test_krw_amounts_have_no_decimals(
+def test_krw_amounts_cannot_have_a_fraction(
     client: TestClient, session: Session, user: User
 ) -> None:
     seoul = create_space(session, user.id, "Seoul", "KRW")
@@ -152,7 +152,8 @@ def test_krw_amounts_have_no_decimals(
 
     assert refused.status_code == 422
     assert refused.json() == {"detail": "Amounts in this currency cannot have decimals"}
-    assert accepted.json()["amount"] == "1000"
+    # Every currency is returned with two decimals.
+    assert accepted.json()["amount"] == "1000.00"
     assert get_month(client, seoul, "2026-12") == [accepted.json()]
 
 

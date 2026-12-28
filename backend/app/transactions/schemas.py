@@ -3,13 +3,7 @@ import re
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import (
-    BaseModel,
-    BeforeValidator,
-    Field,
-    StringConstraints,
-    field_serializer,
-)
+from pydantic import BaseModel, BeforeValidator, Field, StringConstraints
 
 from app.spaces.schemas import Currency
 
@@ -63,8 +57,3 @@ class TransactionRead(BaseModel):
     currency: Currency
     date: dt.date
     note: str | None
-
-    @field_serializer("amount")
-    def format_amount(self, amount: Decimal) -> str:
-        # The column always has two decimals.
-        return f"{amount:.0f}" if self.currency == "KRW" else f"{amount:.2f}"

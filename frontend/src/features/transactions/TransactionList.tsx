@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getMessage } from '../../api/client.ts'
-import ErrorMessage from '../../components/ErrorMessage.tsx'
-import formStyles from '../../components/form.module.css'
+import LoadError from '../../components/LoadError.tsx'
 import { getCategories } from '../categories/api.ts'
 import type { Category, CategoryType } from '../categories/api.ts'
 import { getTransactions } from './api.ts'
@@ -72,14 +71,7 @@ function TransactionList({ spaceId, focusId, onOpen }: TransactionListProps) {
     )
   }
   if (state.status === 'error') {
-    return (
-      <div className={styles.failed}>
-        <ErrorMessage message={state.message} />
-        <button className={formStyles.submit} type="button" onClick={retry}>
-          Try again
-        </button>
-      </div>
-    )
+    return <LoadError message={state.message} onRetry={retry} />
   }
   if (state.rows.length === 0) {
     return <p className={styles.message}>Nothing here yet this month.</p>

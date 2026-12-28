@@ -82,6 +82,11 @@
   composes: name from '../categories/CategoriesScreen.module.css';
 }
 
+/* No header or footer covers this list, unlike on the categories screen. */
+.grid .tile {
+  scroll-margin: 0;
+}
+
 .tile[aria-pressed='true'] {
   background: var(--color-selected);
 }

@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { getMessage } from '../../api/client.ts'
 import Icon from '../../components/Icon.tsx'
+import type { CategoryType } from '../categories/api.ts'
 import CategoriesScreen from '../categories/CategoriesScreen.tsx'
+import AddButtons from '../transactions/AddButtons.tsx'
+import TransactionForm from '../transactions/TransactionForm.tsx'
 import type { Space } from './api.ts'
 import { readLastSpaceId, saveLastSpaceId } from './lastSpace.ts'
 import SpaceMenu from './SpaceMenu.tsx'
@@ -14,6 +17,9 @@ function pickSpaceId(spaces: Space[]): number | null {
   return picked?.id ?? null
 }
 
+/** What is shown in place of the home: the categories, or the form to add this type. */
+type Screen = 'categories' | CategoryType
+
 type SpaceShellProps = {
   initialSpaces: Space[]
   onLoggedOut: () => void
@@ -24,9 +30,9 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
   const [spaces, setSpaces] = useState(initialSpaces)
   const [openId, setOpenId] = useState(() => pickSpaceId(initialSpaces))
   const [menuOpen, setMenuOpen] = useState(false)
-  const [categoriesOpen, setCategoriesOpen] = useState(false)
-  // The button that led away takes the focus again after coming back.
-  const [cameBack, setCameBack] = useState(false)
+  const [screen, setScreen] = useState<Screen | null>(null)
+  // The screen that was open last. The button that led there takes the focus again.
+  const [closedScreen, setClosedScreen] = useState<Screen | null>(null)
   // Kept here, so they outlast the menu: closing it does not stop a request.
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -63,16 +69,16 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
     setSending(false)
   }
 
-  if (categoriesOpen && openSpace !== undefined) {
-    return (
-      <CategoriesScreen
-        spaceId={openSpace.id}
-        onBack={() => {
-          setCategoriesOpen(false)
-          setCameBack(true)
-        }}
-      />
-    )
+  function closeScreen() {
+    setScreen(null)
+    setClosedScreen(screen)
+  }
+
+  if (screen !== null && openSpace !== undefined) {
+    if (screen === 'categories') {
+      return <CategoriesScreen spaceId={openSpace.id} onBack={closeScreen} />
+    }
+    return <TransactionForm type={screen} onClose={closeScreen} />
   }
 
   return (
@@ -82,7 +88,7 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
           className={styles.spaceButton}
           type="button"
           aria-haspopup="dialog"
-          autoFocus={cameBack}
+          autoFocus={closedScreen === 'categories'}
           onClick={() => setMenuOpen(true)}
         >
           <span className={styles.spaceName}>{openSpace?.name ?? 'Your spaces'}</span>
@@ -99,6 +105,7 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
             : `Amounts in this space are in ${openSpace.main_currency}.`}
         </p>
       </main>
+      {openSpace !== undefined && <AddButtons focusType={closedScreen} onAdd={setScreen} />}
       {menuOpen && (
         <SpaceMenu
           spaces={spaces}
@@ -111,7 +118,7 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
           onChanged={handleChanged}
           onOpenCategories={() => {
             closeMenu()
-            setCategoriesOpen(true)
+            setScreen('categories')
           }}
           onClose={closeMenu}
           onLoggedOut={onLoggedOut}

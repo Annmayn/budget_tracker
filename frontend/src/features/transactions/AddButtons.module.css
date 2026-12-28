@@ -1,0 +1,41 @@
+/* Stays in view while the page above it scrolls. */
+.bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: space-around;
+  padding: var(--space-2) 0 var(--space-3);
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.circle {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 6px solid;
+  border-radius: 50%;
+}
+
+.expense {
+  composes: circle;
+  color: var(--color-expense);
+}
+
+.income {
+  composes: circle;
+  color: var(--color-income);
+}

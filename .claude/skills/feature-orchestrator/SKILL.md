@@ -76,8 +76,8 @@ Each step file has a `Status:` line under its title and a "Progress" section at 
 | `implementing` | Code is being written | `/implement-step`, at the start | `/implement-step`, to continue |
 | `implemented` | Built, checks run, not reviewed | `/implement-step`, at the end | `/finish-step` |
 | `documented` | Notes file written, not reviewed | `/finish-step` | `/review-step` |
-| `reviewing` | Review started, or "Must fix" findings are open | `/review-step`, at the start | `/review-step`, to continue |
-| `finished` | Reviewed, no "Must fix" findings are open | `/review-step`, at the end | the next step, after commit and merge |
+| `reviewing` | Review started, or Critical findings are open | `/review-step`, at the start | `/review-step`, to continue |
+| `finished` | Reviewed, no Critical findings are open | `/review-step`, at the end | the next step, after commit and merge |
 
 - If the status does not fit the command being run, such as `/review-step` on a `planned` step, say so and ask before going on.
 - If a step file has no `Status:` line, work out the status from the notes file, "Progress" and git, confirm it with the user, and add it.

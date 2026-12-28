@@ -38,8 +38,8 @@ For each step in order:
 1. **Branch.** For the first step, run `git fetch`, then `git switch --no-track -c <step branch> origin/main`. For later steps, run `git switch --no-track -c <step branch> <previous step's branch>`. If the name is taken by other work, add a suffix, such as `-2`.
 2. **Implement.** Follow `implement-step`, but not its branch instructions. Commit as you go, as described under "Commits".
 3. **Write the notes.** Follow `finish-step`. The notes file is not committed. If a deviation makes a later step wrong, update that step file and list the change in the final summary.
-4. **Review.** Follow `review-step`. Have a fresh subagent do the reading and report findings without changing anything, because it has not seen the reasoning behind the code. Give it the step file, the notes file, the base commit and the `review-step` skill file. Check each finding yourself before acting on it.
-5. **Fix and close.** Fix every confirmed "Must fix" finding without asking. Fix a "Consider" finding only if it is small and inside the step. Record the rest as accepted, with the reason. Rerun the checks and the size script, and commit the fixes. Then close the step as `review-step` describes, which updates the notes and sets the status to `finished`. If a fix makes a later step wrong, update that step file too.
+4. **Review.** Follow `review-step`, including its subagents, which have not seen the reasoning behind the code. Give them `git diff <base>` plus untracked files as the way to get the changes. Check each finding yourself before acting on it.
+5. **Fix and close.** Fix every confirmed Critical finding without asking. Fix a Warn finding only if it is small and inside the step. Leave Info findings alone. Record the rest as accepted, with the reason. Rerun the checks and the size script, and commit the fixes. Then close the step as `review-step` describes, which updates the notes and sets the status to `finished`. If a fix makes a later step wrong, update that step file too.
 6. **Open the pull request** as described under "Open the step's pull request", then go on to the next step.
 
 ## Commits
@@ -65,7 +65,7 @@ A question is **blocking** only if no safe choice exists:
 - It needs a new dependency that the plan does not name. The root `CLAUDE.md` requires a yes.
 - It could lose data, weaken security or access rules, or break a rule in `.plans/PLAN.md`.
 - It needs something only the user has, such as a secret, an account or a decision about uncommitted work.
-- A check or a "Must fix" finding still fails after two real attempts.
+- A check or a Critical finding still fails after two real attempts.
 
 Before asking, finish any work that does not depend on the answer. Ask all open questions at once, each with a recommended answer. If the run has to end there, record where to resume and give the final summary, with the pull requests opened so far. Do not push unfinished work unless the user asks.
 

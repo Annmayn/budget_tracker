@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getMessage } from '../../api/client.ts'
 import ErrorMessage from '../../components/ErrorMessage.tsx'
 import Icon from '../../components/Icon.tsx'
-import formStyles from '../../components/form.module.css'
+import LoadError from '../../components/LoadError.tsx'
 import { getCategories, reorderCategories } from './api.ts'
 import type { Category, CategoryType } from './api.ts'
 import styles from './CategoriesScreen.module.css'
@@ -162,10 +162,7 @@ function CategoriesScreen({ spaceId, onBack }: CategoriesScreenProps) {
         )}
         {state.status === 'error' && (
           <div className={styles.failed}>
-            <ErrorMessage message={state.message} />
-            <button className={formStyles.submit} type="button" onClick={retry}>
-              Try again
-            </button>
+            <LoadError message={state.message} onRetry={retry} />
           </div>
         )}
         {isEmpty && <p className={styles.note}>This space has no categories yet.</p>}

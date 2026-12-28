@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { getMessage } from '../../api/client.ts'
 import ErrorMessage from '../../components/ErrorMessage.tsx'
 import Icon from '../../components/Icon.tsx'
+import LoadError from '../../components/LoadError.tsx'
 import formStyles from '../../components/form.module.css'
 import { formatTypedAmount } from '../../money.ts'
 import { getCategories } from '../categories/api.ts'
@@ -123,14 +124,7 @@ function TransactionForm({ space, type, onSaved, onClose }: TransactionFormProps
               Loading…
             </p>
           )}
-          {state.status === 'error' && (
-            <div className={styles.failed}>
-              <ErrorMessage message={state.message} />
-              <button className={formStyles.submit} type="button" onClick={retry}>
-                Try again
-              </button>
-            </div>
-          )}
+          {state.status === 'error' && <LoadError message={state.message} onRetry={retry} />}
           {state.status === 'ready' && state.categories.length === 0 && (
             <p className={styles.message}>
               This space has no {type} categories yet. Add one under Categories in the space menu.

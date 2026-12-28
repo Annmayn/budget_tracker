@@ -50,6 +50,8 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
   function switchTo(space: Space) {
     setOpenId(space.id)
     saveLastSpaceId(space.id)
+    // Its row must not take the focus when the user comes back to that space.
+    setClosedScreen(null)
   }
 
   function handleCreated(space: Space) {

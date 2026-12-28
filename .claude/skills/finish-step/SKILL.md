@@ -1,6 +1,6 @@
 ---
 name: finish-step
-description: Close a step by writing its .notes.md file, with deviations from the step and a summary for the next one.
+description: Write a step's .notes.md file before its review, with deviations from the step and a summary for the next one.
 argument-hint: "[step-file]"
 disable-model-invocation: true
 ---
@@ -11,13 +11,13 @@ Step file: $ARGUMENTS
 
 Read `.claude/skills/feature-orchestrator/SKILL.md` first. It defines the session rules, how to choose the step when none was passed, the step status, the ClickUp sync and the file layout.
 
-The notes file marks the step as finished, so write it only when that is true.
+The notes describe a complete step, so write them only when it is one. `/review-step` comes after this and closes the step.
 
-1. **Confirm the step is ready.** Run the checks and go through "Done when". Run the formatter in check mode, such as `uv run ruff format --check .`, so it does not rewrite files. If a check fails, an item is not met, or a "Must fix" finding is open, stop and report it. A check that cannot run because its tool is not set up yet does not block finishing: record it under "Left open". If the status is not `reviewed`, say so and ask whether to continue.
-2. **Compare the step file with the real changes**, using `git diff HEAD` and the untracked files, or the step's commits if it is already committed. Take the reasons for deviations and the accepted findings from "Progress". If a deviation has no recorded reason, ask instead of guessing.
-3. **Write the notes** next to the step file: `step_01_add_models.md` gets `step_01_add_models.notes.md`. If it already exists, ask before replacing it. Then set the step's status to `finished`, and change nothing else in the step file except "Progress". Sync ClickUp: after the feature's last step, the task becomes `complete`.
+1. **Confirm the step is ready.** Run the checks and go through "Done when". Run the formatter in check mode, such as `uv run ruff format --check .`, so it does not rewrite files. If a check fails or an item is not met, stop and report it. A check that cannot run because its tool is not set up yet does not block finishing: record it under "Left open". If the status is not `implemented`, say so and ask whether to continue.
+2. **Compare the step file with the real changes**, using `git diff HEAD` and the untracked files, or the step's commits if it is already committed. Take the reasons for deviations from "Progress". If a deviation has no recorded reason, ask instead of guessing.
+3. **Write the notes** next to the step file: `step_01_add_models.md` gets `step_01_add_models.notes.md`. If it already exists, ask before replacing it. Then set the step's status to `documented`, and change nothing else in the step file except "Progress". Sync ClickUp.
 4. **Look ahead.** Read the remaining steps. If a deviation makes one of them wrong, tell the user and offer to update it.
-5. **Report** with the final summary from the shared rules: the notes path, the ClickUp status, any affected steps and the next step. Suggest a commit message that follows the root `CLAUDE.md`, but commit only if the user asks. The step should be committed and merged into `main` before the next one starts, because each step gets a fresh branch off `main`. The next step's `/implement-step` starts in a new session.
+5. **Report** with the final summary from the shared rules: the notes path, the ClickUp status, and any affected steps. Do not commit: the review may still change the code. Next, in a new session, is `/review-step <step-file>`.
 
 ## Notes template
 
@@ -26,7 +26,7 @@ Keep it short. The reader is whoever implements the next step, with no memory of
 ```markdown
 # Notes: <NN>. <Step title>
 
-Finished: <YYYY-MM-DD>
+Written: <YYYY-MM-DD>
 Size: <n> files, +<n> -<n>
 
 ## Deviations
@@ -42,7 +42,7 @@ Size: <n> files, +<n> -<n>
 
 ## Left open
 
-- <Accepted review findings, checks that could not run, problems noticed outside the step>
+- <Checks that could not run, problems noticed outside the step. `/review-step` adds the findings it accepts>
 
 <Or "Nothing.">
 ```

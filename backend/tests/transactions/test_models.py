@@ -23,14 +23,16 @@ def space(session: Session) -> Space:
 def add_transaction(
     session: Session,
     space: Space,
-    category_space: Space,
     amount: str = "10.50",
     rate_to_main: str = "1",
+    category_id: int | None = None,
 ) -> Transaction:
+    if category_id is None:
+        category_id = list_categories(session, space.id)[0].id
     transaction = Transaction(
         space_id=space.id,
         created_by=space.owner_id,
-        category_id=list_categories(session, category_space.id)[0].id,
+        category_id=category_id,
         amount=Decimal(amount),
         currency="NPR",
         rate_to_main=Decimal(rate_to_main),
@@ -43,7 +45,7 @@ def add_transaction(
 
 @pytest.mark.parametrize("amount", ["10.50", "0.01", "999999999999.99"])
 def test_amount_is_stored_exactly(session: Session, space: Space, amount: str) -> None:
-    transaction = add_transaction(session, space, space, amount=amount)
+    transaction = add_transaction(session, space, amount=amount)
     session.refresh(transaction)
 
     assert isinstance(transaction.amount, Decimal)
@@ -53,16 +55,14 @@ def test_amount_is_stored_exactly(session: Session, space: Space, amount: str) -
 @pytest.mark.parametrize("amount", ["0", "-10.50"])
 def test_amount_must_be_above_zero(session: Session, space: Space, amount: str) -> None:
     with pytest.raises(IntegrityError, match="transactions_amount_check"):
-        add_transaction(session, space, space, amount=amount)
+        add_transaction(session, space, amount=amount)
 
 
 def test_rate_must_be_above_zero(session: Session, space: Space) -> None:
     with pytest.raises(IntegrityError, match="transactions_rate_to_main_check"):
-        add_transaction(session, space, space, rate_to_main="0")
+        add_transaction(session, space, rate_to_main="0")
 
 
-def test_category_must_be_one_of_the_same_space(session: Session, space: Space) -> None:
-    travel = create_space(session, space.owner_id, "Travel", "NPR")
-
-    with pytest.raises(IntegrityError, match="transactions_category_fkey"):
-        add_transaction(session, space, travel)
+def test_category_must_exist(session: Session, space: Space) -> None:
+    with pytest.raises(IntegrityError, match="transactions_category_id_fkey"):
+        add_transaction(session, space, category_id=0)

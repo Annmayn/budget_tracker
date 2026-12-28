@@ -37,6 +37,34 @@
   text-align: center;
 }
 
+.total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) 0;
+}
+
+.currency {
+  font-size: var(--text-row);
+  font-weight: 700;
+}
+
+.amount {
+  font-size: var(--text-amount);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* The longest amount, 123,456,789.99, still fits a narrow phone. */
+.longAmount {
+  composes: amount;
+  font-size: min(var(--text-display), 8.5vw);
+  line-height: 53px;
+}
+
 .content {
   display: flex;
   flex: 1;
@@ -99,4 +127,26 @@
 /* The scrolling area would cut off an outline outside the tile. */
 .tile:focus-visible {
   outline-offset: -3px;
+}
+
+.keypad {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+/* Smaller on a short phone, to leave room for the categories. */
+.key {
+  display: grid;
+  place-items: center;
+  height: clamp(var(--tap-target), 7dvh, 58px);
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-soft);
+  font-size: var(--text-key);
+  font-weight: 600;
+  /* Two quick taps type two digits, and do not zoom in. */
+  touch-action: manipulation;
 }

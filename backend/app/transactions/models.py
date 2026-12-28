@@ -11,7 +11,6 @@ class Transaction(SQLModel, table=True):
     __tablename__ = "transactions"
     __table_args__ = (
         CheckConstraint("amount > 0", name="transactions_amount_check"),
-        CheckConstraint("rate_to_main > 0", name="transactions_rate_to_main_check"),
         # For the list of one month.
         Index("ix_transactions_space_id_date", "space_id", "date"),
     )
@@ -24,8 +23,6 @@ class Transaction(SQLModel, table=True):
     # Always positive. The category's type says whether it is an expense or income.
     amount: Decimal = Field(max_digits=14, decimal_places=2)
     currency: str = Field(max_length=3)
-    # 1 unit of currency = this many units of the space's main currency.
-    rate_to_main: Decimal = Field(max_digits=18, decimal_places=8)
     date: dt.date
     note: str | None = None
     created_at: dt.datetime = Field(

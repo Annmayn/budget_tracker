@@ -24,7 +24,6 @@ def add_transaction(
     session: Session,
     space: Space,
     amount: str = "10.50",
-    rate_to_main: str = "1",
     category_id: int | None = None,
 ) -> Transaction:
     if category_id is None:
@@ -35,7 +34,6 @@ def add_transaction(
         category_id=category_id,
         amount=Decimal(amount),
         currency="NPR",
-        rate_to_main=Decimal(rate_to_main),
         date=date(2026, 12, 27),
     )
     session.add(transaction)
@@ -56,11 +54,6 @@ def test_amount_is_stored_exactly(session: Session, space: Space, amount: str) -
 def test_amount_must_be_above_zero(session: Session, space: Space, amount: str) -> None:
     with pytest.raises(IntegrityError, match="transactions_amount_check"):
         add_transaction(session, space, amount=amount)
-
-
-def test_rate_must_be_above_zero(session: Session, space: Space) -> None:
-    with pytest.raises(IntegrityError, match="transactions_rate_to_main_check"):
-        add_transaction(session, space, rate_to_main="0")
 
 
 def test_category_must_exist(session: Session, space: Space) -> None:

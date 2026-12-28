@@ -1,5 +1,3 @@
-from decimal import Decimal
-
 import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
@@ -77,7 +75,7 @@ def test_created_transaction_is_in_the_main_currency_and_only_in_its_space(
     assert get_month(client, space, "2026-12") == [created]
     assert get_month(client, travel, "2026-12") == []
     stored = session.get_one(Transaction, created["id"])
-    assert (stored.created_by, stored.rate_to_main) == (user.id, Decimal(1))
+    assert stored.created_by == user.id
 
 
 def test_month_has_its_first_and_last_day_with_the_newest_first(

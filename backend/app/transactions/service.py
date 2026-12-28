@@ -1,7 +1,6 @@
 from calendar import monthrange
 from collections.abc import Sequence
 from datetime import date
-from decimal import Decimal
 
 from sqlmodel import Session, col, select
 
@@ -38,7 +37,6 @@ def create_transaction(
         category_id=category.id,
         amount=data.amount,
         currency=space.main_currency,
-        rate_to_main=Decimal(1),
         date=data.date,
         note=data.note or None,
     )

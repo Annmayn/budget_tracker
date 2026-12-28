@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import CategoryIcon from '../../components/CategoryIcon.tsx'
 import type { Category } from '../categories/api.ts'
 import styles from './TransactionForm.module.css'
@@ -10,8 +11,16 @@ type CategoryPickerProps = {
 }
 
 function CategoryPicker({ categories, value, onChange }: CategoryPickerProps) {
+  const gridRef = useRef<HTMLDivElement>(null)
+
+  // Only at the start: the category of a saved transaction can be further down the list.
+  useEffect(() => {
+    const picked = gridRef.current?.querySelector('[aria-pressed="true"]')
+    picked?.scrollIntoView({ block: 'nearest' })
+  }, [])
+
   return (
-    <div className={styles.grid}>
+    <div className={styles.grid} ref={gridRef}>
       {categories.map((category) => (
         <button
           className={styles.tile}

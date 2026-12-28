@@ -8,11 +8,14 @@ import styles from './TransactionList.module.css'
 type TransactionRowProps = {
   transaction: Transaction
   category: Category
+  /** Whether it takes the focus when it appears. */
+  autoFocus: boolean
+  onOpen: () => void
 }
 
-function TransactionRow({ transaction, category }: TransactionRowProps) {
+function TransactionRow({ transaction, category, autoFocus, onOpen }: TransactionRowProps) {
   return (
-    <div className={styles.row}>
+    <button className={styles.row} type="button" autoFocus={autoFocus} onClick={onOpen}>
       <span className={styles.circle}>
         <CategoryIcon name={category.icon} size={22} />
       </span>
@@ -27,7 +30,7 @@ function TransactionRow({ transaction, category }: TransactionRowProps) {
         {formatAmount(transaction.amount)}{' '}
         <span className={styles.currency}>{transaction.currency}</span>
       </span>
-    </div>
+    </button>
   )
 }
 

@@ -10,7 +10,8 @@ import { getCategories } from '../categories/api.ts'
 import type { Category, CategoryType } from '../categories/api.ts'
 import type { Space } from '../spaces/api.ts'
 import { isAboveZero, pressKey, toAmount } from './amount.ts'
-import { createTransaction } from './api.ts'
+import { createTransaction, deleteTransaction, updateTransaction } from './api.ts'
+import type { Transaction } from './api.ts'
 import CategoryPicker from './CategoryPicker.tsx'
 import DateField from './DateField.tsx'
 import { getToday } from './dates.ts'
@@ -25,22 +26,31 @@ type LoadState =
 type TransactionFormProps = {
   space: Space
   type: CategoryType
-  onSaved: () => void
+  /** The transaction to edit, or null to add one. */
+  transaction: Transaction | null
+  /** It was saved or deleted. */
+  onChanged: () => void
   onClose: () => void
 }
 
-function TransactionForm({ space, type, onSaved, onClose }: TransactionFormProps) {
+function TransactionForm({
+  space,
+  type,
+  transaction,
+  onChanged,
+  onClose,
+}: TransactionFormProps) {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   // Counts the tries, so that "Try again" loads once more.
   const [attempt, setAttempt] = useState(1)
   const formRef = useRef<HTMLFormElement>(null)
   // As typed on the keypad, such as `1234.5`.
-  const [amount, setAmount] = useState('0')
-  const [date, setDate] = useState(getToday)
-  const [note, setNote] = useState('')
-  const [sending, setSending] = useState(false)
+  const [amount, setAmount] = useState(transaction?.amount ?? '0')
+  const [date, setDate] = useState(() => transaction?.date ?? getToday())
+  const [note, setNote] = useState(transaction?.note ?? '')
+  const [sending, setSending] = useState<'save' | 'delete' | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [categoryId, setCategoryId] = useState<number | null>(null)
+  const [categoryId, setCategoryId] = useState(transaction?.category_id ?? null)
 
   // The page keeps its scroll position when one screen replaces another.
   useLayoutEffect(() => {
@@ -68,27 +78,42 @@ function TransactionForm({ space, type, onSaved, onClose }: TransactionFormProps
     setAttempt(attempt + 1)
   }
 
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault()
-    if (categoryId === null) return
-    setSending(true)
+  async function send(action: 'save' | 'delete', request: () => Promise<unknown>) {
+    setSending(action)
     setError(null)
     try {
-      await createTransaction(space.id, {
-        category_id: categoryId,
-        amount: toAmount(amount),
-        date,
-        note: note.trim() === '' ? null : note,
-      })
-      onSaved()
-      // Already left while it was being saved: do not close what is open now.
+      await request()
+      onChanged()
+      // Already left while it was being sent: do not close what is open now.
       if (formRef.current !== null) onClose()
     } catch (reason) {
       setError(getMessage(reason))
-      setSending(false)
+      setSending(null)
     }
   }
 
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    if (categoryId === null) return
+    const data = {
+      category_id: categoryId,
+      amount: toAmount(amount),
+      date,
+      note: note.trim() === '' ? null : note,
+    }
+    send('save', () =>
+      transaction === null
+        ? createTransaction(space.id, data)
+        : updateTransaction(space.id, transaction.id, data),
+    )
+  }
+
+  function handleDelete({ id }: Transaction) {
+    if (!window.confirm(`Delete this ${type}? You can't undo this.`)) return
+    send('delete', () => deleteTransaction(space.id, id))
+  }
+
+  const saveLabel = transaction === null ? `Save ${type}` : 'Save changes'
   const shownAmount = formatTypedAmount(amount)
 
   return (
@@ -105,7 +130,20 @@ function TransactionForm({ space, type, onSaved, onClose }: TransactionFormProps
           >
             <Icon name="close" size={25} />
           </button>
-          <h1 className={styles.title}>{type === 'expense' ? 'Add expense' : 'Add income'}</h1>
+          <h1 className={styles.title}>{`${transaction === null ? 'Add' : 'Edit'} ${type}`}</h1>
+          {transaction === null ? (
+            <span className={styles.spacer} />
+          ) : (
+            <button
+              className={styles.iconButton}
+              type="button"
+              aria-label="Delete transaction"
+              disabled={sending !== null}
+              onClick={() => handleDelete(transaction)}
+            >
+              <Icon name="trash" />
+            </button>
+          )}
         </div>
         <div className={styles.total}>
           <span className={styles.currency}>{space.main_currency}</span>
@@ -155,9 +193,9 @@ function TransactionForm({ space, type, onSaved, onClose }: TransactionFormProps
         <button
           className={formStyles.submit}
           type="submit"
-          disabled={sending || categoryId === null || !isAboveZero(amount)}
+          disabled={sending !== null || categoryId === null || !isAboveZero(amount)}
         >
-          {sending ? 'Saving…' : `Save ${type}`}
+          {sending === 'save' ? 'Saving…' : saveLabel}
         </button>
       </main>
     </form>

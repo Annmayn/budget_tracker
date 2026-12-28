@@ -28,13 +28,21 @@
   background: transparent;
 }
 
-/* The padding makes up for the button on the left, so that the title is centred. */
 .title {
   flex: 1;
   margin: 0;
-  padding-right: var(--tap-target);
   font-size: var(--text-button);
   text-align: center;
+}
+
+.iconButton:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* As wide as the button on the left, so that the title is centred. */
+.spacer {
+  width: var(--tap-target);
 }
 
 .total {

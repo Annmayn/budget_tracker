@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getMessage } from '../../api/client.ts'
 import LoadError from '../../components/LoadError.tsx'
 import { getCategories } from '../categories/api.ts'
-import type { Category } from '../categories/api.ts'
+import type { Category, CategoryType } from '../categories/api.ts'
 import { getTransactions } from './api.ts'
 import type { Transaction } from './api.ts'
 import { getToday } from './dates.ts'
@@ -32,10 +32,13 @@ async function loadRows(spaceId: number): Promise<Row[]> {
 
 type TransactionListProps = {
   spaceId: number
+  /** The transaction that was open last. */
+  focusId: number | undefined
+  onOpen: (transaction: Transaction, type: CategoryType) => void
 }
 
 /** This month's transactions, newest first. */
-function TransactionList({ spaceId }: TransactionListProps) {
+function TransactionList({ spaceId, focusId, onOpen }: TransactionListProps) {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   // Counts the tries, so that "Try again" loads once more.
   const [attempt, setAttempt] = useState(1)
@@ -80,7 +83,12 @@ function TransactionList({ spaceId }: TransactionListProps) {
       <ul className={styles.list}>
         {state.rows.map(({ transaction, category }) => (
           <li key={transaction.id}>
-            <TransactionRow transaction={transaction} category={category} />
+            <TransactionRow
+              transaction={transaction}
+              category={category}
+              autoFocus={transaction.id === focusId}
+              onOpen={() => onOpen(transaction, category.type)}
+            />
           </li>
         ))}
       </ul>

@@ -79,11 +79,14 @@ def test_created_transaction_is_in_the_main_currency(
         ("amount", 10),
         ("amount", "0"),
         ("amount", "-1"),
-        ("amount", "10.505"),
+        ("amount", "10.500"),
+        ("amount", "1e2"),
         ("amount", "1000000000000"),
         ("amount", "NaN"),
         ("amount", ""),
         ("date", "2026-02-30"),
+        ("date", 0),
+        ("date", "2026-12-27T00:00:00Z"),
         ("note", "a" * 501),
         ("note", "a\x00b"),
         ("category_id", 2**31),
@@ -99,11 +102,14 @@ def test_invalid_transaction_is_refused(
     assert session.exec(select(Transaction)).all() == []
 
 
-@pytest.mark.parametrize("note", [None, "", "  "])
-def test_blank_note_is_stored_as_none(
-    client: TestClient, session: Session, space: Space, note: str | None
+@pytest.mark.parametrize("note", [{}, {"note": None}, {"note": "  "}])
+def test_missing_or_blank_note_is_stored_as_none(
+    client: TestClient, session: Session, space: Space, note: dict[str, str | None]
 ) -> None:
-    response = client.post(url(space), json=lunch(session, space, note=note))
+    body = lunch(session, space)
+    del body["note"]
+
+    response = client.post(url(space), json=body | note)
 
     assert response.status_code == 201
     assert response.json()["note"] is None

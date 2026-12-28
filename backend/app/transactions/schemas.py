@@ -1,4 +1,5 @@
 import datetime as dt
+import re
 from decimal import Decimal
 from typing import Annotated
 
@@ -7,19 +8,24 @@ from pydantic import BaseModel, BeforeValidator, Field, StringConstraints
 from app.spaces.schemas import Currency
 
 
-def require_string(value: object) -> object:
-    # A JSON number may already have lost digits by the time it is read.
-    if not isinstance(value, str):
-        # Pydantic only reports a ValueError. A TypeError would be a 500.
-        raise ValueError("Send the amount as a string")  # noqa: TRY004
-    return value
+def written_as(pattern: str, example: str) -> BeforeValidator:
+    """Refuses the other forms Pydantic reads, such as numbers, "1e2" or timestamps."""
+
+    def check(value: object) -> object:
+        if not isinstance(value, str) or not re.fullmatch(pattern, value):
+            raise ValueError(f"Must be a string like {example}")
+        return value
+
+    return BeforeValidator(check)
 
 
 Amount = Annotated[
     Decimal,
     Field(gt=0, max_digits=14, decimal_places=2),
-    BeforeValidator(require_string),
+    written_as(r"[0-9]+(\.[0-9]{1,2})?", "10.50"),
 ]
+
+Day = Annotated[dt.date, written_as(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", "2026-12-27")]
 
 # Ids are Postgres integers. A number outside their range would make the query fail.
 DatabaseId = Annotated[int, Field(ge=1, le=2**31 - 1)]
@@ -36,7 +42,7 @@ class TransactionCreate(BaseModel):
 
     category_id: DatabaseId
     amount: Amount
-    date: dt.date
+    date: Day
     note: Note | None = None
 
 

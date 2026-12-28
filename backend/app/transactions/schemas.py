@@ -46,6 +46,10 @@ class TransactionCreate(BaseModel):
     note: Note | None = None
 
 
+class TransactionUpdate(TransactionCreate):
+    """Replaces every field, so a note that is left out is cleared."""
+
+
 class TransactionRead(BaseModel):
     id: int
     category_id: int

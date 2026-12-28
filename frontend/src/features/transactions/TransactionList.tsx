@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react'
 import { getMessage } from '../../api/client.ts'
-import CategoryIcon from '../../components/CategoryIcon.tsx'
 import ErrorMessage from '../../components/ErrorMessage.tsx'
 import formStyles from '../../components/form.module.css'
-import { formatAmount } from '../../money.ts'
 import { getCategories } from '../categories/api.ts'
 import type { Category, CategoryType } from '../categories/api.ts'
 import { getTransactions } from './api.ts'
 import type { Transaction } from './api.ts'
-import { formatDay, getToday } from './dates.ts'
+import { getToday } from './dates.ts'
 import styles from './TransactionList.module.css'
+import TransactionRow from './TransactionRow.tsx'
 
 type Row = { transaction: Transaction; category: Category }
 
@@ -92,27 +91,12 @@ function TransactionList({ spaceId, focusId, onOpen }: TransactionListProps) {
       <ul className={styles.list}>
         {state.rows.map(({ transaction, category }) => (
           <li key={transaction.id}>
-            <button
-              className={styles.row}
-              type="button"
+            <TransactionRow
+              transaction={transaction}
+              category={category}
               autoFocus={transaction.id === focusId}
-              onClick={() => onOpen(transaction, category.type)}
-            >
-              <span className={styles.circle}>
-                <CategoryIcon name={category.icon} size={22} />
-              </span>
-              <span className={styles.text}>
-                <span className={styles.name}>{transaction.note ?? category.name}</span>
-                <span className={styles.detail}>
-                  {category.name} · {formatDay(transaction.date)}
-                </span>
-              </span>
-              <span className={styles[category.type]}>
-                {category.type === 'expense' ? '−' : '+'}
-                {formatAmount(transaction.amount)}{' '}
-                <span className={styles.currency}>{transaction.currency}</span>
-              </span>
-            </button>
+              onOpen={() => onOpen(transaction, category.type)}
+            />
           </li>
         ))}
       </ul>

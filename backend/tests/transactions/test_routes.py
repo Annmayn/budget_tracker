@@ -57,9 +57,16 @@ def lunch(session: Session, space: Space, **changes: object) -> dict[str, object
     } | changes
 
 
-def test_created_transaction_is_in_the_main_currency(
+def get_month(client: TestClient, space: Space, month: str) -> list[dict[str, object]]:
+    response = client.get(url(space), params={"month": month})
+    assert response.status_code == 200
+    return response.json()
+
+
+def test_created_transaction_is_in_the_main_currency_and_only_in_its_space(
     client: TestClient, session: Session, user: User, space: Space
 ) -> None:
+    travel = create_space(session, user.id, "Travel", "NPR")
     body = lunch(session, space)
 
     response = client.post(url(space), json=body)
@@ -67,9 +74,44 @@ def test_created_transaction_is_in_the_main_currency(
     assert response.status_code == 201
     created = response.json()
     assert created == body | {"id": created["id"], "currency": "NPR"}
+    assert get_month(client, space, "2026-12") == [created]
+    assert get_month(client, travel, "2026-12") == []
     stored = session.get_one(Transaction, created["id"])
-    assert stored.space_id == space.id
     assert (stored.created_by, stored.rate_to_main) == (user.id, Decimal(1))
+
+
+def test_month_has_its_first_and_last_day_with_the_newest_first(
+    client: TestClient, session: Session, space: Space
+) -> None:
+    days = ["2028-02-29", "2028-03-01", "2028-02-01", "2028-01-31", "2028-02-29"]
+    ids = [
+        client.post(url(space), json=lunch(session, space, date=day)).json()["id"]
+        for day in days
+    ]
+
+    listed = get_month(client, space, "2028-02")
+
+    assert [item["id"] for item in listed] == [ids[4], ids[0], ids[2]]
+
+
+def test_last_month_that_a_date_can_have_can_be_listed(
+    client: TestClient, space: Space
+) -> None:
+    assert get_month(client, space, "9999-12") == []
+
+
+@pytest.mark.parametrize(
+    "month", [None, "", "2026", "2026-1", "2026-13", "0000-01", "december"]
+)
+def test_missing_or_invalid_month_is_refused(
+    client: TestClient, space: Space, month: str | None
+) -> None:
+    params = {} if month is None else {"month": month}
+
+    response = client.get(url(space), params=params)
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["query", "month"]
 
 
 @pytest.mark.parametrize(
@@ -126,13 +168,14 @@ def test_category_of_another_space_cannot_be_used(
     assert response.json() == {"detail": "Category not found"}
 
 
-def test_non_member_cannot_create_transactions(
+def test_non_member_cannot_list_or_create_transactions(
     client: TestClient, session: Session, other_space: Space
 ) -> None:
-    response = client.post(url(other_space), json=lunch(session, other_space))
+    listed = client.get(url(other_space), params={"month": "2026-12"})
+    created = client.post(url(other_space), json=lunch(session, other_space))
 
-    assert response.status_code == 404
-    assert response.json() == {"detail": "Space not found"}
+    assert listed.status_code == created.status_code == 404
+    assert listed.json() == created.json() == {"detail": "Space not found"}
     assert session.exec(select(Transaction)).all() == []
 
 
@@ -141,6 +184,7 @@ def test_transactions_need_a_logged_in_user(
 ) -> None:
     client.cookies.clear()
 
-    response = client.post(url(space), json=lunch(session, space))
+    listed = client.get(url(space), params={"month": "2026-12"})
+    created = client.post(url(space), json=lunch(session, space))
 
-    assert response.status_code == 401
+    assert listed.status_code == created.status_code == 401

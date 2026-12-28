@@ -16,7 +16,7 @@ def parse_month(value: str) -> date:
 
 
 # Sent as YYYY-MM, and read as the first day of that month.
-Month = Annotated[date, BeforeValidator(parse_month), Query()]
+Month = Annotated[date, BeforeValidator(parse_month), Query(description="YYYY-MM")]
 
 router = APIRouter(prefix="/spaces/{space_id}/transactions")
 

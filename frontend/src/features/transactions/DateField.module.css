@@ -17,6 +17,8 @@
   place-items: center;
   width: 52px;
   padding: 0;
+  /* Two quick taps move two days, and do not zoom in. */
+  touch-action: manipulation;
 }
 
 .date {
@@ -27,7 +29,8 @@
   justify-content: center;
   gap: var(--space-1);
   min-width: 0;
-  font-size: var(--text-row);
+  /* Smaller below 360px, where the longest date would not fit. */
+  font-size: min(var(--text-row), 10vw - 19px);
   white-space: nowrap;
 }
 

@@ -16,6 +16,7 @@ import plus from '../images/icons/plus.svg'
 import plusThick from '../images/icons/plus-thick.svg'
 import restore from '../images/icons/restore.svg'
 import shapes from '../images/icons/shapes.svg'
+import trash from '../images/icons/trash.svg'
 import styles from './Icon.module.css'
 
 // Drawings from the open-source Lucide set.
@@ -38,6 +39,7 @@ const ICONS = {
   'plus-thick': plusThick,
   restore,
   shapes,
+  trash,
 }
 
 type IconProps = {

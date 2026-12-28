@@ -4,7 +4,7 @@ import styles from './AddButtons.module.css'
 
 type AddButtonsProps = {
   /** The button with this type takes the focus. */
-  focusType: string | null
+  focusType: CategoryType | null
   onAdd: (type: CategoryType) => void
 }
 

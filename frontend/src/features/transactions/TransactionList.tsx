@@ -5,7 +5,7 @@ import ErrorMessage from '../../components/ErrorMessage.tsx'
 import formStyles from '../../components/form.module.css'
 import { formatAmount } from '../../money.ts'
 import { getCategories } from '../categories/api.ts'
-import type { Category } from '../categories/api.ts'
+import type { Category, CategoryType } from '../categories/api.ts'
 import { getTransactions } from './api.ts'
 import type { Transaction } from './api.ts'
 import { formatDay, getToday } from './dates.ts'
@@ -34,10 +34,13 @@ async function loadRows(spaceId: number): Promise<Row[]> {
 
 type TransactionListProps = {
   spaceId: number
+  /** The transaction that was open last. */
+  focusId: number | undefined
+  onOpen: (transaction: Transaction, type: CategoryType) => void
 }
 
 /** This month's transactions, newest first. */
-function TransactionList({ spaceId }: TransactionListProps) {
+function TransactionList({ spaceId, focusId, onOpen }: TransactionListProps) {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   // Counts the tries, so that "Try again" loads once more.
   const [attempt, setAttempt] = useState(1)
@@ -88,21 +91,28 @@ function TransactionList({ spaceId }: TransactionListProps) {
       <h1 className={styles.title}>This month</h1>
       <ul className={styles.list}>
         {state.rows.map(({ transaction, category }) => (
-          <li className={styles.row} key={transaction.id}>
-            <span className={styles.circle}>
-              <CategoryIcon name={category.icon} size={22} />
-            </span>
-            <span className={styles.text}>
-              <span className={styles.name}>{transaction.note ?? category.name}</span>
-              <span className={styles.detail}>
-                {category.name} · {formatDay(transaction.date)}
+          <li key={transaction.id}>
+            <button
+              className={styles.row}
+              type="button"
+              autoFocus={transaction.id === focusId}
+              onClick={() => onOpen(transaction, category.type)}
+            >
+              <span className={styles.circle}>
+                <CategoryIcon name={category.icon} size={22} />
               </span>
-            </span>
-            <span className={styles[category.type]}>
-              {category.type === 'expense' ? '−' : '+'}
-              {formatAmount(transaction.amount)}{' '}
-              <span className={styles.currency}>{transaction.currency}</span>
-            </span>
+              <span className={styles.text}>
+                <span className={styles.name}>{transaction.note ?? category.name}</span>
+                <span className={styles.detail}>
+                  {category.name} · {formatDay(transaction.date)}
+                </span>
+              </span>
+              <span className={styles[category.type]}>
+                {category.type === 'expense' ? '−' : '+'}
+                {formatAmount(transaction.amount)}{' '}
+                <span className={styles.currency}>{transaction.currency}</span>
+              </span>
+            </button>
           </li>
         ))}
       </ul>

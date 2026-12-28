@@ -4,6 +4,7 @@ import Icon from '../../components/Icon.tsx'
 import type { CategoryType } from '../categories/api.ts'
 import CategoriesScreen from '../categories/CategoriesScreen.tsx'
 import AddButtons from '../transactions/AddButtons.tsx'
+import type { Transaction } from '../transactions/api.ts'
 import TransactionForm from '../transactions/TransactionForm.tsx'
 import TransactionList from '../transactions/TransactionList.tsx'
 import type { Space } from './api.ts'
@@ -18,8 +19,11 @@ function pickSpaceId(spaces: Space[]): number | null {
   return picked?.id ?? null
 }
 
-/** What is shown in place of the home: the categories, or the form to add this type. */
-type Screen = 'categories' | CategoryType
+/** The form is open, for this transaction or for a new one. */
+type OpenForm = { type: CategoryType; transaction: Transaction | null }
+
+/** What is shown in place of the home. */
+type Screen = 'categories' | OpenForm
 
 type SpaceShellProps = {
   initialSpaces: Space[]
@@ -34,12 +38,14 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
   const [screen, setScreen] = useState<Screen | null>(null)
   // The screen that was open last. The button that led there takes the focus again.
   const [closedScreen, setClosedScreen] = useState<Screen | null>(null)
-  // Counts the saved transactions, so that the list loads them.
-  const [saveCount, setSaveCount] = useState(0)
+  // Counts the saved and deleted transactions, so that the list loads again.
+  const [changeCount, setChangeCount] = useState(0)
   // Kept here, so they outlast the menu: closing it does not stop a request.
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const openSpace = spaces.find((space) => space.id === openId)
+
+  const closedForm = closedScreen === 'categories' ? null : closedScreen
 
   function switchTo(space: Space) {
     setOpenId(space.id)
@@ -84,8 +90,9 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
     return (
       <TransactionForm
         space={openSpace}
-        type={screen}
-        onSaved={() => setSaveCount((count) => count + 1)}
+        type={screen.type}
+        transaction={screen.transaction}
+        onChanged={() => setChangeCount((count) => count + 1)}
         onClose={closeScreen}
       />
     )
@@ -113,10 +120,18 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
       ) : (
         <>
           <main className={styles.home}>
-            {/* Starts again for each space, and after a save that outlasted its form. */}
-            <TransactionList key={`${openSpace.id}-${saveCount}`} spaceId={openSpace.id} />
+            <TransactionList
+              // Starts again for each space, and after a request that outlasted its form.
+              key={`${openSpace.id}-${changeCount}`}
+              spaceId={openSpace.id}
+              focusId={closedForm?.transaction?.id}
+              onOpen={(transaction, type) => setScreen({ type, transaction })}
+            />
           </main>
-          <AddButtons focusType={closedScreen} onAdd={setScreen} />
+          <AddButtons
+            focusType={closedForm?.transaction === null ? closedForm.type : null}
+            onAdd={(type) => setScreen({ type, transaction: null })}
+          />
         </>
       )}
       {menuOpen && (

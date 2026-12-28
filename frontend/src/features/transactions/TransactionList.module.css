@@ -27,7 +27,13 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  width: 100%;
   padding: var(--space-1) 0;
+  border: 0;
+  background: transparent;
+  /* Keeps a row that gets the focus clear of the add buttons. */
+  scroll-margin-bottom: 140px;
+  text-align: left;
 }
 
 .circle {

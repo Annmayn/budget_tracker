@@ -34,6 +34,17 @@ def list_categories(session: Session, space_id: int) -> Sequence[Category]:
     ).all()
 
 
+def get_category(session: Session, space_id: int, category_id: int) -> Category:
+    category = session.exec(
+        select(Category).where(
+            Category.id == category_id, Category.space_id == space_id
+        )
+    ).one_or_none()
+    if category is None:
+        raise CategoryNotFoundError
+    return category
+
+
 def create_category(session: Session, space_id: int, data: CategoryCreate) -> Category:
     """Adds it after the others of its type."""
     last_position = session.exec(
@@ -57,13 +68,7 @@ def create_category(session: Session, space_id: int, data: CategoryCreate) -> Ca
 def update_category(
     session: Session, space_id: int, category_id: int, data: CategoryUpdate
 ) -> Category:
-    category = session.exec(
-        select(Category).where(
-            Category.id == category_id, Category.space_id == space_id
-        )
-    ).one_or_none()
-    if category is None:
-        raise CategoryNotFoundError
+    category = get_category(session, space_id, category_id)
     category.name = data.name
     category.icon = data.icon
     category.color = data.color

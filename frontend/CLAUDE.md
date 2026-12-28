@@ -46,7 +46,7 @@ src/
 ## Money
 
 - Amounts stay strings. Do not use `Number()`, `parseFloat` or arithmetic on them. Totals come from the backend.
-- Display every amount through one shared `Intl.NumberFormat` helper. It handles KRW having no decimals.
+- Display every amount through one shared `Intl.NumberFormat` helper. Every currency has two decimals, KRW too.
 
 ## CSS
 

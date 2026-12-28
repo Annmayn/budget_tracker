@@ -24,10 +24,11 @@ type LoadState =
 type TransactionFormProps = {
   space: Space
   type: CategoryType
+  onSaved: () => void
   onClose: () => void
 }
 
-function TransactionForm({ space, type, onClose }: TransactionFormProps) {
+function TransactionForm({ space, type, onSaved, onClose }: TransactionFormProps) {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   // Counts the tries, so that "Try again" loads once more.
   const [attempt, setAttempt] = useState(1)
@@ -78,6 +79,7 @@ function TransactionForm({ space, type, onClose }: TransactionFormProps) {
         date,
         note: note.trim() === '' ? null : note,
       })
+      onSaved()
       // Already left while it was being saved: do not close what is open now.
       if (formRef.current !== null) onClose()
     } catch (reason) {

@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react'
 import { getMessage } from '../../api/client.ts'
-import CategoryIcon from '../../components/CategoryIcon.tsx'
 import ErrorMessage from '../../components/ErrorMessage.tsx'
 import formStyles from '../../components/form.module.css'
-import { formatAmount } from '../../money.ts'
 import { getCategories } from '../categories/api.ts'
 import type { Category } from '../categories/api.ts'
 import { getTransactions } from './api.ts'
 import type { Transaction } from './api.ts'
-import { formatDay, getToday } from './dates.ts'
+import { getToday } from './dates.ts'
 import styles from './TransactionList.module.css'
+import TransactionRow from './TransactionRow.tsx'
 
 type Row = { transaction: Transaction; category: Category }
 
@@ -88,21 +87,8 @@ function TransactionList({ spaceId }: TransactionListProps) {
       <h1 className={styles.title}>This month</h1>
       <ul className={styles.list}>
         {state.rows.map(({ transaction, category }) => (
-          <li className={styles.row} key={transaction.id}>
-            <span className={styles.circle}>
-              <CategoryIcon name={category.icon} size={22} />
-            </span>
-            <span className={styles.text}>
-              <span className={styles.name}>{transaction.note ?? category.name}</span>
-              <span className={styles.detail}>
-                {category.name} · {formatDay(transaction.date)}
-              </span>
-            </span>
-            <span className={styles[category.type]}>
-              {category.type === 'expense' ? '−' : '+'}
-              {formatAmount(transaction.amount)}{' '}
-              <span className={styles.currency}>{transaction.currency}</span>
-            </span>
+          <li key={transaction.id}>
+            <TransactionRow transaction={transaction} category={category} />
           </li>
         ))}
       </ul>

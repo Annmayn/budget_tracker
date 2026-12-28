@@ -1,5 +1,5 @@
+import CategoryIcon from '../../components/CategoryIcon.tsx'
 import type { Category } from '../categories/api.ts'
-import CategoryIcon from '../categories/CategoryIcon.tsx'
 import styles from './TransactionForm.module.css'
 
 type CategoryPickerProps = {

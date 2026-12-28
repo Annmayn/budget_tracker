@@ -1,6 +1,6 @@
+import CategoryIcon from '../../components/CategoryIcon.tsx'
 import type { Category } from './api.ts'
 import styles from './CategoriesScreen.module.css'
-import CategoryIcon from './CategoryIcon.tsx'
 import { useDragOrder } from './useDragOrder.ts'
 
 type CategoryGridProps = {

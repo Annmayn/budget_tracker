@@ -1,4 +1,4 @@
-import sprite from '../../images/category-icons.svg'
+import sprite from '../images/category-icons.svg'
 
 type CategoryIconProps = {
   name: string

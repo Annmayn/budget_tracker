@@ -13,7 +13,7 @@ Read `.claude/skills/feature-orchestrator/SKILL.md` first. It defines the sessio
 
 ## Before writing code
 
-1. Choose the step. If it already has a notes file, or an earlier step has none, tell the user and ask before going on.
+1. Choose the step. If it already has a notes file, or an earlier step is not `finished`, tell the user and ask before going on.
 2. Run `git status`. If there are uncommitted changes, ask what to do with them: they would mix with this step's diff. If the step's status is `implementing` and they are its own unfinished work, continue from there on the current branch and skip the next item.
 3. Create and switch to a fresh branch off `main`, named after the feature and step: `git switch -c <feature>/step-01-add-models main`. Run `git fetch` first, and if `main` is behind `origin/main`, ask before going on. If the branch already exists, or an earlier step this one depends on is not in `main` yet, stop and ask. Do not branch off another step's branch unless the user says to.
 4. Read the step file, the notes of the step before it and of any step it depends on, the conventions, and the files it will change. Where the notes and the step file disagree, the notes describe what was really built. If that changes what this step should do, ask.
@@ -34,4 +34,4 @@ Read `.claude/skills/feature-orchestrator/SKILL.md` first. It defines the sessio
 3. Run the step-size script.
 4. Record every deviation with its reason under "Progress", and set the status to `implemented`. If the work stops before the step is complete, leave it as `implementing` and record where to resume.
 
-End with the final summary from the shared rules. It covers what was built, the check and "Done when" results, the size, and every deviation with its reason. Do not commit, tick boxes in the step file or create the notes file. Next, in a new session, is `/review-step <step-file>`.
+End with the final summary from the shared rules. It covers what was built, the check and "Done when" results, the size, and every deviation with its reason. Do not commit, tick boxes in the step file or create the notes file. Next, in a new session, is `/finish-step <step-file>`.

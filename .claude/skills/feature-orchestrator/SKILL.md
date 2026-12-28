@@ -1,13 +1,15 @@
 ---
 name: feature-orchestrator
-description: Shared rules for building a feature in small steps with /plan-feature, /implement-step, /review-step and /finish-step, or all at once with /e2e-feature. Use when the user asks where a feature stands, which step is next, or how the step workflow works.
+description: Shared rules for building a feature in small steps with /plan-feature, /implement-step, /finish-step and /review-step, or all at once with /e2e-feature. Use when the user asks where a feature stands, which step is next, or how the step workflow works.
 ---
 
 # Feature orchestrator
 
 A plan is split into small steps. Each step goes through the same cycle, one step at a time:
 
-`/plan-feature` once, then for each step: `/implement-step` → `/review-step` → `/finish-step` → commit → merge into `main`
+`/plan-feature` once, then for each step: `/implement-step` → `/finish-step` → `/review-step` → commit → merge into `main`
+
+The review comes last, so it covers the code and the notes, and it closes the step.
 
 Each step has its own branch off `main`, created by `/implement-step`.
 
@@ -60,8 +62,8 @@ Every command ends with a summary in this shape, also when it stops early:
 
 - Feature folders are kebab-case: `project-setup`.
 - Steps are `step_{sequence_number}_{step_feature_explanation}.md`, in snake_case with a two-digit number that gives the order: `step_01_add_health_endpoint.md`.
-- **A step is finished only when its `.notes.md` exists.** Only `/finish-step` creates that file. If the step's status disagrees, the notes file wins: tell the user and correct the status.
-- The next step is the lowest-numbered step without a notes file.
+- **A step is finished only when its status is `finished`,** which only `/review-step` sets. A notes file alone is not enough: `/finish-step` writes it before the review. If a step is `finished` but has no notes file, tell the user and ask before going on.
+- The next step is the lowest-numbered step that is not `finished`.
 - `.plans/` is gitignored, so these files never count towards a step's size and are never committed.
 
 ## Progress
@@ -72,13 +74,13 @@ Each step file has a `Status:` line under its title and a "Progress" section at 
 |---|---|---|---|
 | `planned` | Not started | `/plan-feature` | `/implement-step` |
 | `implementing` | Code is being written | `/implement-step`, at the start | `/implement-step`, to continue |
-| `implemented` | Built, checks run, not reviewed | `/implement-step`, at the end | `/review-step` |
-| `reviewing` | Review started, or "Must fix" findings are open | `/review-step`, at the start | `/review-step`, to continue |
-| `reviewed` | No "Must fix" findings are open | `/review-step`, at the end | `/finish-step` |
-| `finished` | Notes file written | `/finish-step` | the next step, after commit and merge |
+| `implemented` | Built, checks run, not reviewed | `/implement-step`, at the end | `/finish-step` |
+| `documented` | Notes file written, not reviewed | `/finish-step` | `/review-step` |
+| `reviewing` | Review started, or Critical findings are open | `/review-step`, at the start | `/review-step`, to continue |
+| `finished` | Reviewed, no Critical findings are open | `/review-step`, at the end | the next step, after commit and merge |
 
 - If the status does not fit the command being run, such as `/review-step` on a `planned` step, say so and ask before going on.
-- If a step file has no `Status:` line, work out the status from the notes file and git, confirm it with the user, and add it.
+- If a step file has no `Status:` line, work out the status from the notes file, "Progress" and git, confirm it with the user, and add it.
 - Under "Progress", add short dated entries: deviations with their reasons, review findings and what was decided about each, and where to resume if the work stopped early. Add to earlier entries instead of rewriting them.
 - After planning, commands change only the status and "Progress" in a step file. The rest stays as the record of what was planned, unless the user approves a change to the plan.
 

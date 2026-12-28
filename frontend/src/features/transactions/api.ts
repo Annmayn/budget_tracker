@@ -1,4 +1,4 @@
-import { apiPost } from '../../api/client.ts'
+import { apiGet, apiPost } from '../../api/client.ts'
 import type { Currency } from '../spaces/api.ts'
 
 export type Transaction = {
@@ -14,6 +14,11 @@ export type Transaction = {
 
 /** Has no currency: it is always the space's main one. */
 export type TransactionCreate = Omit<Transaction, 'id' | 'currency'>
+
+/** Takes the month as `YYYY-MM`. Newest first. */
+export function getTransactions(spaceId: number, month: string): Promise<Transaction[]> {
+  return apiGet<Transaction[]>(`/spaces/${spaceId}/transactions?month=${month}`)
+}
 
 export function createTransaction(
   spaceId: number,

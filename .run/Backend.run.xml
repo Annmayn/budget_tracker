@@ -18,6 +18,8 @@
       <list />
     </option>
     <option name="uvSdkKey" value="uv (backend) (2)" />
-    <method v="2" />
+    <method v="2">
+      <option name="RunConfigurationTask" enabled="true" run_configuration_name="Run migration" run_configuration_type="ShConfigurationType" />
+    </method>
   </configuration>
 </component>

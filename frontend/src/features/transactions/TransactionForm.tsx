@@ -11,6 +11,7 @@ import type { Space } from '../spaces/api.ts'
 import { isAboveZero, pressKey, toAmount } from './amount.ts'
 import { createTransaction } from './api.ts'
 import CategoryPicker from './CategoryPicker.tsx'
+import DateField from './DateField.tsx'
 import { getToday } from './dates.ts'
 import Keypad from './Keypad.tsx'
 import styles from './TransactionForm.module.css'
@@ -33,6 +34,8 @@ function TransactionForm({ space, type, onClose }: TransactionFormProps) {
   const formRef = useRef<HTMLFormElement>(null)
   // As typed on the keypad, such as `1234.5`.
   const [amount, setAmount] = useState('0')
+  const [date, setDate] = useState(getToday)
+  const [note, setNote] = useState('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [categoryId, setCategoryId] = useState<number | null>(null)
@@ -72,8 +75,8 @@ function TransactionForm({ space, type, onClose }: TransactionFormProps) {
       await createTransaction(space.id, {
         category_id: categoryId,
         amount: toAmount(amount),
-        date: getToday(),
-        note: null,
+        date,
+        note: note.trim() === '' ? null : note,
       })
       // Already left while it was being saved: do not close what is open now.
       if (formRef.current !== null) onClose()
@@ -114,7 +117,7 @@ function TransactionForm({ space, type, onClose }: TransactionFormProps) {
       <main className={styles.content}>
         <section className={styles.categories} aria-label="Categories">
           {state.status === 'loading' && (
-            <p className={styles.note} role="status">
+            <p className={styles.message} role="status">
               Loading…
             </p>
           )}
@@ -127,7 +130,7 @@ function TransactionForm({ space, type, onClose }: TransactionFormProps) {
             </div>
           )}
           {state.status === 'ready' && state.categories.length === 0 && (
-            <p className={styles.note}>
+            <p className={styles.message}>
               This space has no {type} categories yet. Add one under Categories in the space menu.
             </p>
           )}
@@ -139,6 +142,18 @@ function TransactionForm({ space, type, onClose }: TransactionFormProps) {
             />
           )}
         </section>
+        <DateField value={date} onChange={setDate} />
+        <label className={styles.note}>
+          <Icon name="pencil" size={19} />
+          <input
+            className={styles.noteInput}
+            aria-label="Note"
+            placeholder="Add a note"
+            maxLength={500}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+          />
+        </label>
         <Keypad onPress={(key) => setAmount((current) => pressKey(current, key))} />
         {error !== null && <ErrorMessage message={error} />}
         <button

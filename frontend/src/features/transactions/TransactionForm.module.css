@@ -81,7 +81,7 @@
   overflow-y: auto;
 }
 
-.note {
+.message {
   margin: var(--space-2) 0;
   color: var(--color-muted);
 }
@@ -127,6 +127,38 @@
 /* The scrolling area would cut off an outline outside the tile. */
 .tile:focus-visible {
   outline-offset: -3px;
+}
+
+.note {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--tap-target);
+  padding: 0 var(--space-2);
+  border: 1.5px solid var(--color-input-border);
+  border-radius: 12px;
+}
+
+/* The box around it shows the focus. */
+.note:has(:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.noteInput {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+}
+
+.noteInput::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
 }
 
 .keypad {

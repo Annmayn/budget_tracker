@@ -15,9 +15,6 @@ depends_on: str | None = None
 
 
 def upgrade() -> None:
-    op.create_unique_constraint(
-        "categories_space_id_id_key", "categories", ["space_id", "id"]
-    )
     op.create_table(
         "transactions",
         sa.Column("id", sa.Integer(), nullable=False),
@@ -32,12 +29,8 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
         sa.CheckConstraint("amount > 0", name="transactions_amount_check"),
         sa.CheckConstraint("rate_to_main > 0", name="transactions_rate_to_main_check"),
+        sa.ForeignKeyConstraint(["category_id"], ["categories.id"]),
         sa.ForeignKeyConstraint(["created_by"], ["users.id"]),
-        sa.ForeignKeyConstraint(
-            ["space_id", "category_id"],
-            ["categories.space_id", "categories.id"],
-            name="transactions_category_fkey",
-        ),
         sa.ForeignKeyConstraint(["space_id"], ["spaces.id"]),
         sa.PrimaryKeyConstraint("id"),
     )
@@ -52,4 +45,3 @@ def upgrade() -> None:
 def downgrade() -> None:
     op.drop_index("ix_transactions_space_id_date", table_name="transactions")
     op.drop_table("transactions")
-    op.drop_constraint("categories_space_id_id_key", "categories", type_="unique")

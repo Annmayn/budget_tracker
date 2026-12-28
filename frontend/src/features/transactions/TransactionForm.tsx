@@ -1,11 +1,18 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { FormEvent } from 'react'
 import { getMessage } from '../../api/client.ts'
 import ErrorMessage from '../../components/ErrorMessage.tsx'
 import Icon from '../../components/Icon.tsx'
 import formStyles from '../../components/form.module.css'
+import { formatTypedAmount } from '../../money.ts'
 import { getCategories } from '../categories/api.ts'
 import type { Category, CategoryType } from '../categories/api.ts'
+import type { Space } from '../spaces/api.ts'
+import { isAboveZero, pressKey, toAmount } from './amount.ts'
+import { createTransaction } from './api.ts'
 import CategoryPicker from './CategoryPicker.tsx'
+import { getToday } from './dates.ts'
+import Keypad from './Keypad.tsx'
 import styles from './TransactionForm.module.css'
 
 type LoadState =
@@ -14,15 +21,20 @@ type LoadState =
   | { status: 'ready'; categories: Category[] }
 
 type TransactionFormProps = {
-  spaceId: number
+  space: Space
   type: CategoryType
   onClose: () => void
 }
 
-function TransactionForm({ spaceId, type, onClose }: TransactionFormProps) {
+function TransactionForm({ space, type, onClose }: TransactionFormProps) {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   // Counts the tries, so that "Try again" loads once more.
   const [attempt, setAttempt] = useState(1)
+  const formRef = useRef<HTMLFormElement>(null)
+  // As typed on the keypad, such as `1234.5`.
+  const [amount, setAmount] = useState('0')
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [categoryId, setCategoryId] = useState<number | null>(null)
 
   // The page keeps its scroll position when one screen replaces another.
@@ -32,7 +44,7 @@ function TransactionForm({ spaceId, type, onClose }: TransactionFormProps) {
 
   useEffect(() => {
     let ignore = false
-    getCategories(spaceId).then(
+    getCategories(space.id).then(
       (all) => {
         const categories = all.filter((category) => category.type === type)
         if (!ignore) setState({ status: 'ready', categories })
@@ -44,15 +56,37 @@ function TransactionForm({ spaceId, type, onClose }: TransactionFormProps) {
     return () => {
       ignore = true
     }
-  }, [spaceId, type, attempt])
+  }, [space.id, type, attempt])
 
   function retry() {
     setState({ status: 'loading' })
     setAttempt(attempt + 1)
   }
 
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    if (categoryId === null) return
+    setSending(true)
+    setError(null)
+    try {
+      await createTransaction(space.id, {
+        category_id: categoryId,
+        amount: toAmount(amount),
+        date: getToday(),
+        note: null,
+      })
+      // Already left while it was being saved: do not close what is open now.
+      if (formRef.current !== null) onClose()
+    } catch (reason) {
+      setError(getMessage(reason))
+      setSending(false)
+    }
+  }
+
+  const shownAmount = formatTypedAmount(amount)
+
   return (
-    <div className={styles.screen}>
+    <form className={styles.screen} ref={formRef} onSubmit={handleSubmit}>
       <header className={styles.header}>
         <div className={styles.bar}>
           {/* Takes the focus, because the control that opened this screen is gone. */}
@@ -66,6 +100,15 @@ function TransactionForm({ spaceId, type, onClose }: TransactionFormProps) {
             <Icon name="close" size={25} />
           </button>
           <h1 className={styles.title}>{type === 'expense' ? 'Add expense' : 'Add income'}</h1>
+        </div>
+        <div className={styles.total}>
+          <span className={styles.currency}>{space.main_currency}</span>
+          <output
+            className={shownAmount.length > 9 ? styles.longAmount : styles.amount}
+            aria-label="Amount"
+          >
+            {shownAmount}
+          </output>
         </div>
       </header>
       <main className={styles.content}>
@@ -96,8 +139,17 @@ function TransactionForm({ spaceId, type, onClose }: TransactionFormProps) {
             />
           )}
         </section>
+        <Keypad onPress={(key) => setAmount((current) => pressKey(current, key))} />
+        {error !== null && <ErrorMessage message={error} />}
+        <button
+          className={formStyles.submit}
+          type="submit"
+          disabled={sending || categoryId === null || !isAboveZero(amount)}
+        >
+          {sending ? 'Saving…' : `Save ${type}`}
+        </button>
       </main>
-    </div>
+    </form>
   )
 }
 

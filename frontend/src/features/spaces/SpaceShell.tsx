@@ -78,7 +78,7 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
     if (screen === 'categories') {
       return <CategoriesScreen spaceId={openSpace.id} onBack={closeScreen} />
     }
-    return <TransactionForm spaceId={openSpace.id} type={screen} onClose={closeScreen} />
+    return <TransactionForm space={openSpace} type={screen} onClose={closeScreen} />
   }
 
   return (

@@ -4,6 +4,7 @@ import arrowLeft from '../images/icons/arrow-left.svg'
 import check from '../images/icons/check.svg'
 import chevronDown from '../images/icons/chevron-down.svg'
 import close from '../images/icons/close.svg'
+import deleteIcon from '../images/icons/delete.svg'
 import logOut from '../images/icons/log-out.svg'
 import minusThick from '../images/icons/minus-thick.svg'
 import more from '../images/icons/more.svg'
@@ -21,6 +22,7 @@ const ICONS = {
   check,
   'chevron-down': chevronDown,
   close,
+  delete: deleteIcon,
   'log-out': logOut,
   'minus-thick': minusThick,
   more,

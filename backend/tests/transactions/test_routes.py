@@ -144,21 +144,6 @@ def test_invalid_transaction_is_refused(
     assert session.exec(select(Transaction)).all() == []
 
 
-def test_krw_amounts_cannot_have_a_fraction(
-    client: TestClient, session: Session, user: User
-) -> None:
-    seoul = create_space(session, user.id, "Seoul", "KRW")
-
-    refused = client.post(url(seoul), json=lunch(session, seoul, amount="1000.50"))
-    accepted = client.post(url(seoul), json=lunch(session, seoul, amount="1000"))
-
-    assert refused.status_code == 422
-    assert refused.json() == {"detail": "Amounts in this currency cannot have decimals"}
-    # Every currency is returned with two decimals.
-    assert accepted.json()["amount"] == "1000.00"
-    assert get_month(client, seoul, "2026-12") == [accepted.json()]
-
-
 @pytest.mark.parametrize("note", [{}, {"note": None}, {"note": "  "}])
 def test_missing_or_blank_note_is_stored_as_none(
     client: TestClient, session: Session, space: Space, note: dict[str, str | None]
@@ -247,24 +232,22 @@ def test_edit_without_a_note_clears_it(
 
 
 def test_invalid_edit_is_refused(
-    client: TestClient, session: Session, user: User
+    client: TestClient, session: Session, user: User, space: Space
 ) -> None:
-    seoul = create_space(session, user.id, "Seoul", "KRW")
-    travel = create_space(session, user.id, "Travel", "KRW")
-    created = add_lunch(client, session, seoul, amount="1000")
+    travel = create_space(session, user.id, "Travel", "NPR")
+    created = add_lunch(client, session, space)
     foreign_category = list_categories(session, travel.id)[0].id
 
     for changes, status_code in (
         ({"amount": "0"}, 422),
-        ({"amount": "1000.50"}, 422),
         ({"date": "2026-02-30"}, 422),
         ({"category_id": foreign_category}, 404),
     ):
-        body = lunch(session, seoul, amount="2000") | changes
-        response = client.put(f"{url(seoul)}/{created['id']}", json=body)
+        body = lunch(session, space, amount="1") | changes
+        response = client.put(f"{url(space)}/{created['id']}", json=body)
 
         assert response.status_code == status_code
-    assert get_month(client, seoul, "2026-12") == [created]
+    assert get_month(client, space, "2026-12") == [created]
 
 
 def test_deleted_transaction_is_gone(

@@ -1,0 +1,33 @@
+import type { Category } from '../categories/api.ts'
+import CategoryIcon from '../categories/CategoryIcon.tsx'
+import styles from './TransactionForm.module.css'
+
+type CategoryPickerProps = {
+  categories: Category[]
+  /** The id of the picked category, or null while there is none. */
+  value: number | null
+  onChange: (categoryId: number) => void
+}
+
+function CategoryPicker({ categories, value, onChange }: CategoryPickerProps) {
+  return (
+    <div className={styles.grid}>
+      {categories.map((category) => (
+        <button
+          className={styles.tile}
+          type="button"
+          key={category.id}
+          aria-pressed={category.id === value}
+          onClick={() => onChange(category.id)}
+        >
+          <span className={styles.circle}>
+            <CategoryIcon name={category.icon} />
+          </span>
+          <span className={styles.tileName}>{category.name}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export default CategoryPicker

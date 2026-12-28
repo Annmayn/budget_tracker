@@ -1,0 +1,47 @@
+.field {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.step,
+.date {
+  height: 52px;
+  border: 1.5px solid var(--color-input-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.step {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  padding: 0;
+}
+
+.date {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--text-row);
+  white-space: nowrap;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* The input itself is invisible, and so is its outline. */
+.date:has(:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}

@@ -1,6 +1,6 @@
 import { useId } from 'react'
+import CategoryIcon from '../../components/CategoryIcon.tsx'
 import styles from './CategoryForm.module.css'
-import CategoryIcon from './CategoryIcon.tsx'
 import { ICON_GROUPS } from './icons.ts'
 
 /** What a screen reader says for a drawing: `gamepad-2` becomes "gamepad". */

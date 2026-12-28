@@ -7,8 +7,14 @@ from sqlmodel import Session, col, select
 
 from app.categories.service import get_category
 from app.spaces.models import Space
+from app.transactions.exceptions import FractionNotAllowedError
 from app.transactions.models import Transaction
 from app.transactions.schemas import TransactionCreate
+
+
+def check_decimals(amount: Decimal, currency: str) -> None:
+    if currency == "KRW" and amount % 1 != 0:
+        raise FractionNotAllowedError
 
 
 def list_transactions(
@@ -30,6 +36,7 @@ def list_transactions(
 def create_transaction(
     session: Session, space: Space, user_id: int, data: TransactionCreate
 ) -> Transaction:
+    check_decimals(data.amount, space.main_currency)
     category = get_category(session, space.id, data.category_id)
     transaction = Transaction(
         space_id=space.id,

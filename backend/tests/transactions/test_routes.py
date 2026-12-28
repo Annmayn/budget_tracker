@@ -144,6 +144,20 @@ def test_invalid_transaction_is_refused(
     assert session.exec(select(Transaction)).all() == []
 
 
+def test_krw_amounts_have_no_decimals(
+    client: TestClient, session: Session, user: User
+) -> None:
+    seoul = create_space(session, user.id, "Seoul", "KRW")
+
+    refused = client.post(url(seoul), json=lunch(session, seoul, amount="1000.50"))
+    accepted = client.post(url(seoul), json=lunch(session, seoul, amount="1000"))
+
+    assert refused.status_code == 422
+    assert refused.json() == {"detail": "Amounts in this currency cannot have decimals"}
+    assert accepted.json()["amount"] == "1000"
+    assert get_month(client, seoul, "2026-12") == [accepted.json()]
+
+
 @pytest.mark.parametrize("note", [{}, {"note": None}, {"note": "  "}])
 def test_missing_or_blank_note_is_stored_as_none(
     client: TestClient, session: Session, space: Space, note: dict[str, str | None]

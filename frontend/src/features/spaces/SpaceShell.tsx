@@ -5,6 +5,7 @@ import type { CategoryType } from '../categories/api.ts'
 import CategoriesScreen from '../categories/CategoriesScreen.tsx'
 import AddButtons from '../transactions/AddButtons.tsx'
 import TransactionForm from '../transactions/TransactionForm.tsx'
+import TransactionList from '../transactions/TransactionList.tsx'
 import type { Space } from './api.ts'
 import { readLastSpaceId, saveLastSpaceId } from './lastSpace.ts'
 import SpaceMenu from './SpaceMenu.tsx'
@@ -33,6 +34,8 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
   const [screen, setScreen] = useState<Screen | null>(null)
   // The screen that was open last. The button that led there takes the focus again.
   const [closedScreen, setClosedScreen] = useState<Screen | null>(null)
+  // Counts the saved transactions, so that the list loads them.
+  const [saveCount, setSaveCount] = useState(0)
   // Kept here, so they outlast the menu: closing it does not stop a request.
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -78,7 +81,14 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
     if (screen === 'categories') {
       return <CategoriesScreen spaceId={openSpace.id} onBack={closeScreen} />
     }
-    return <TransactionForm space={openSpace} type={screen} onClose={closeScreen} />
+    return (
+      <TransactionForm
+        space={openSpace}
+        type={screen}
+        onSaved={() => setSaveCount((count) => count + 1)}
+        onClose={closeScreen}
+      />
+    )
   }
 
   return (
@@ -95,17 +105,20 @@ function SpaceShell({ initialSpaces, onLoggedOut }: SpaceShellProps) {
           <Icon name="chevron-down" size={20} />
         </button>
       </header>
-      <main className={styles.empty}>
-        <h1 className={styles.emptyTitle}>
-          {openSpace === undefined ? 'No space is open' : 'Nothing here yet'}
-        </h1>
-        <p className={styles.emptyText}>
-          {openSpace === undefined
-            ? 'All your spaces are archived.'
-            : `Amounts in this space are in ${openSpace.main_currency}.`}
-        </p>
-      </main>
-      {openSpace !== undefined && <AddButtons focusType={closedScreen} onAdd={setScreen} />}
+      {openSpace === undefined ? (
+        <main className={styles.empty}>
+          <h1 className={styles.emptyTitle}>No space is open</h1>
+          <p className={styles.emptyText}>All your spaces are archived.</p>
+        </main>
+      ) : (
+        <>
+          <main className={styles.home}>
+            {/* Starts again for each space, and after a save that outlasted its form. */}
+            <TransactionList key={`${openSpace.id}-${saveCount}`} spaceId={openSpace.id} />
+          </main>
+          <AddButtons focusType={closedScreen} onAdd={setScreen} />
+        </>
+      )}
       {menuOpen && (
         <SpaceMenu
           spaces={spaces}

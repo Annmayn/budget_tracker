@@ -1,0 +1,91 @@
+import { useEffect, useState } from 'react'
+import { getMessage } from '../../api/client.ts'
+import LoadError from '../../components/LoadError.tsx'
+import { getCategories } from '../categories/api.ts'
+import type { Category } from '../categories/api.ts'
+import { getTransactions } from './api.ts'
+import type { Transaction } from './api.ts'
+import { getToday } from './dates.ts'
+import styles from './TransactionList.module.css'
+import TransactionRow from './TransactionRow.tsx'
+
+type Row = { transaction: Transaction; category: Category }
+
+type LoadState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'ready'; rows: Row[] }
+
+async function loadRows(spaceId: number): Promise<Row[]> {
+  const month = getToday().slice(0, 7)
+  const [transactions, categories] = await Promise.all([
+    getTransactions(spaceId, month),
+    getCategories(spaceId),
+  ])
+  const categoriesById = new Map(categories.map((category) => [category.id, category]))
+  return transactions.flatMap((transaction) => {
+    const category = categoriesById.get(transaction.category_id)
+    // Only if it was added elsewhere between the two requests. The next load has it.
+    return category === undefined ? [] : [{ transaction, category }]
+  })
+}
+
+type TransactionListProps = {
+  spaceId: number
+}
+
+/** This month's transactions, newest first. */
+function TransactionList({ spaceId }: TransactionListProps) {
+  const [state, setState] = useState<LoadState>({ status: 'loading' })
+  // Counts the tries, so that "Try again" loads once more.
+  const [attempt, setAttempt] = useState(1)
+
+  useEffect(() => {
+    let ignore = false
+    loadRows(spaceId).then(
+      (rows) => {
+        if (!ignore) setState({ status: 'ready', rows })
+      },
+      (reason: unknown) => {
+        if (!ignore) setState({ status: 'error', message: getMessage(reason) })
+      },
+    )
+    return () => {
+      ignore = true
+    }
+  }, [spaceId, attempt])
+
+  function retry() {
+    setState({ status: 'loading' })
+    setAttempt(attempt + 1)
+  }
+
+  if (state.status === 'loading') {
+    return (
+      <p className={styles.message} role="status">
+        Loading…
+      </p>
+    )
+  }
+  if (state.status === 'error') {
+    return <LoadError message={state.message} onRetry={retry} />
+  }
+  if (state.rows.length === 0) {
+    return <p className={styles.message}>Nothing here yet this month.</p>
+  }
+
+  return (
+    <>
+      <h1 className={styles.title}>This month</h1>
+      <ul className={styles.list}>
+        {state.rows.map(({ transaction, category }) => (
+          <li key={transaction.id}>
+            <TransactionRow transaction={transaction} category={category} />
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+export default TransactionList

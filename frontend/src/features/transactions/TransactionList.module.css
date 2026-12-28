@@ -1,0 +1,78 @@
+.message {
+  margin: auto;
+  color: var(--color-muted);
+  font-size: var(--text-row);
+}
+
+.title {
+  margin: 0 0 var(--space-1);
+  color: var(--color-muted);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+.circle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-icon);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.name,
+.detail {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.detail {
+  color: var(--color-muted);
+  font-size: var(--text-detail);
+}
+
+.amount {
+  flex: none;
+  font-size: var(--text-row);
+  font-weight: 700;
+}
+
+.expense {
+  composes: amount;
+  color: var(--color-expense-text);
+}
+
+.income {
+  composes: amount;
+  color: var(--color-income-text);
+}
+
+.currency {
+  font-size: var(--text-small);
+  font-weight: 600;
+}

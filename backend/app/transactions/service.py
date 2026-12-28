@@ -59,10 +59,11 @@ def create_transaction(
 def get_transaction(
     session: Session, space_id: int, transaction_id: int
 ) -> Transaction:
+    # Locked, so that an edit cannot fail halfway because of a delete.
     transaction = session.exec(
-        select(Transaction).where(
-            Transaction.id == transaction_id, Transaction.space_id == space_id
-        )
+        select(Transaction)
+        .where(Transaction.id == transaction_id, Transaction.space_id == space_id)
+        .with_for_update()
     ).one_or_none()
     if transaction is None:
         raise TransactionNotFoundError

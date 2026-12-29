@@ -8,10 +8,11 @@ on:
 permissions:
   contents: read
 
-# A new push makes the previous run on the same branch or pull request pointless.
+# A new push makes the previous run on the same pull request pointless. Runs on main also
+# deploy, so they must not be cut off halfway.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   backend:
@@ -22,7 +23,7 @@ jobs:
         working-directory: backend
     services:
       db:
-        # Keep in step with compose.yaml.
+        # Keep in step with compose.yaml and compose.prod.yaml.
         image: postgres:16-alpine
         env:
           POSTGRES_USER: budget
@@ -65,3 +66,51 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  deploy:
+    needs: [backend, frontend]
+    # Skipped until the server is set up, see the README.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_HOST != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      # The package path must be lowercase, unlike the repository name.
+      REGISTRY: ghcr.io/annmayn/budget_tracker
+      SOURCE_LABEL: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+      IMAGE_TAG: ${{ github.sha }}
+      TARGET: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Log in to the registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build and push the images
+        run: |
+          for side in backend frontend; do
+            docker build --label "$SOURCE_LABEL" -t "$REGISTRY/$side:$IMAGE_TAG" -t "$REGISTRY/$side:latest" "$side"
+            docker push --all-tags "$REGISTRY/$side"
+          done
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077 && echo "$SSH_KEY" > ~/.ssh/id_ed25519)
+          echo "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Deploy
+        run: |
+          scp compose.prod.yaml "$TARGET:budget-tracker/compose.yaml"
+          # This token stops working when the job ends, so the server keeps no lasting access.
+          echo "${{ secrets.GITHUB_TOKEN }}" | ssh "$TARGET" docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          # A failed migration stops here, with the previous version still running.
+          ssh "$TARGET" "set -e
+            cd budget-tracker
+            export IMAGE_TAG=$IMAGE_TAG
+            docker compose pull --quiet
+            docker compose run --rm -T backend alembic upgrade head
+            docker compose up -d --wait
+            docker logout ghcr.io
+            docker image prune -af --filter label=$SOURCE_LABEL"

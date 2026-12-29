@@ -16,5 +16,57 @@ services:
       timeout: 5s
       retries: 15
 
+  migrate:
+    image: &backend_image ghcr.io/astral-sh/uv:python3.13-trixie-slim
+    working_dir: /backend
+    command: uv run --locked alembic upgrade head
+    environment: &backend_environment
+      # Not DATABASE_URL from .env: that one points at localhost, for running outside Docker.
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      # Outside the mounted folder, so it does not replace the host's own .venv.
+      UV_PROJECT_ENVIRONMENT: /venv
+      UV_LINK_MODE: copy
+    volumes: &backend_volumes
+      - ./backend:/backend
+      - backend_venv:/venv
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    image: *backend_image
+    init: true
+    working_dir: /backend
+    command: uv run --locked uvicorn app.main:app --reload --host 0.0.0.0
+    environment: *backend_environment
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes: *backend_volumes
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    image: node:26-slim
+    init: true
+    working_dir: /frontend
+    command: sh -c "npm ci && exec npm run dev -- --host"
+    environment:
+      BACKEND_URL: http://backend:8000
+      # File change events from the host do not reach the container in every Docker setup.
+      CHOKIDAR_USEPOLLING: "true"
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend:/frontend
+      # The host's node_modules can hold binaries for another platform.
+      - frontend_node_modules:/frontend/node_modules
+    depends_on:
+      - backend
+
 volumes:
   db_data:
+  backend_venv:
+  frontend_node_modules:

@@ -10,16 +10,29 @@ A mobile-first expense tracker. `frontend/` is React + TypeScript + Vite, `backe
 
 ## Setup
 
-### Database
-
-From the repo root, create your `.env` and start Postgres:
+From the repo root, create your `.env`:
 
 ```sh
 cp .env.example .env
-docker compose up -d --wait
 ```
 
 The database settings in `.env` are applied only when the volume is first created.
+
+### Everything in Docker
+
+```sh
+docker compose up
+```
+
+This starts Postgres, runs the migrations, then starts the backend and the frontend. If a migration fails, the backend does not start. Open <http://localhost:5173>. Code changes reload on their own. After a new migration or dependency, run it again.
+
+To run the backend and frontend outside Docker instead, follow the steps below.
+
+### Database
+
+```sh
+docker compose up -d --wait db
+```
 
 ### Backend
 

@@ -23,7 +23,7 @@ jobs:
     services:
       db:
         # Keep in step with compose.yaml.
-        image: postgres:17
+        image: postgres:16-alpine
         env:
           POSTGRES_USER: budget
           POSTGRES_PASSWORD: ci-only

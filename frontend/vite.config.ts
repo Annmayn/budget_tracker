@@ -11,7 +11,8 @@ export default defineConfig({
   server: {
     proxy: {
       // Not `localhost`: it can resolve to IPv6, while uvicorn listens on IPv4.
-      '/api': 'http://127.0.0.1:8000',
+      // Docker Compose sets BACKEND_URL, because there the backend is another host.
+      '/api': process.env.BACKEND_URL ?? 'http://127.0.0.1:8000',
     },
   },
 })
